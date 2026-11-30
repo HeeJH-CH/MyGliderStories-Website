@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>MyGliderStories</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #fff6f9;
+        color: #b03a5e;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <p>Taking you back to the studio…</p>
+    <script>
+      /* Static hosts serve this file for unknown paths. Turn /pantry (or
+         /repo/pantry on GitHub Pages) into the hash route the app expects. */
+      ;(function () {
+        var repo = 'MyGliderStories-Website'
+        var parts = window.location.pathname.split('/').filter(Boolean)
+        var onProjectPage = /\.github\.io$/i.test(window.location.hostname) && parts[0] === repo
+        var base = onProjectPage ? '/' + repo + '/' : '/'
+        var route = parts.slice(onProjectPage ? 1 : 0).join('/')
+        window.location.replace(base + (route ? '#/' + route : '') + window.location.search)
+      })()
+    </script>
+  </body>
+</html>
