@@ -47,6 +47,12 @@ The site is live on GitHub Pages and deploys automatically on every push to `mai
 
 | Change | Where |
 | --- | --- |
+| Logo is the studio's own lockup — coral script wordmark with the glider mascot — used as one image, with the mascot cropped out for the favicon and studio watermark | `src/components/Logo.tsx`, `public/logo.png`, `public/logo-glider.png`, `public/favicon.png`, `.logo img` in `styles.css` |
+| All glider photography replaced with the studio's real photos: a glider on a hand, a face close-up, a glider in its pouch, nail trimming, nutrient cubes and boiled meatballs, cropped from the owner's shots | `public/images/*`, `og-image.jpg` |
+| Home hero rebuilt around a real photo print instead of a full-bleed backdrop and wash; the old generated gallery is gone | `src/pages/Home.tsx`, `.hero__aura` / `.hero__photo` in `styles.css` |
+| Catalogue cut to the real range only: frozen main food in nutrient cubes and chicken meatballs boiled in plain water and frozen. Calcium dust, pouches, fruit pouches and starter boxes removed | `src/data/content.ts`, `src/pages/Pantry.tsx`, `src/pages/Services.tsx`, `src/pages/Story.tsx` |
+| Boarding aligned with the real service: gliders stay in their own cage, no "cage use" fee, bird room kept | `src/data/content.ts`, `src/pages/Boarding.tsx` |
+| Story press wall: pantry, meatballs and a real nail-trim frame | `src/pages/Story.tsx` (press array) |
 | Full visual revamp: light rose "Blush" design system (blush surfaces, plum ink, rose accents), Fraunces/Inter pairing, rebuilt motion, marquee + stats band on home | `src/styles.css`, `src/pages.css` (replaced `editorial.css`) |
 | Removed the photo-credit paragraph from the footer | `src/components/Layout.tsx` |
 | Quick booking panel (date, time, service, notes → WhatsApp) | `src/components/QuickBook.tsx`, mounted in `Layout.tsx` |

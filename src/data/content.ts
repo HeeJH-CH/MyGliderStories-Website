@@ -34,67 +34,88 @@ export type Service = {
 export const services: Service[] = [
   {
     id: 'grooming',
-    name: 'Nail trimming & grooming',
+    name: 'Nail cutting',
     tagline: 'Tiny nails, gentle hands',
     description:
-      'Gliders grow sharp little nails that snag on fleece and scratch skin. We trim, file and check every paw in a calm, low-light setup — no sedation, no scruffing, no rush.',
+      'Gliders grow sharp little nails that snag on fleece and scratch skin. We trim and check every paw in a calm, low-light setup — no sedation, no scruffing, no rush.',
     price: 'RM 15',
     unit: 'per glider',
     duration: '15 – 20 min',
     includes: [
-      'Nail trim plus a soft file on every paw',
+      'Nail trim on every paw',
       'Paw, skin and fur check',
       'Weight log kept for every visit',
       'A written care note after the session',
     ],
-    image: asset('/images/real-hand.jpg'),
-    imageAlt: 'A sugar glider held belly-up in a keeper’s hand for a nail trim',
+    image: asset('/images/nails-trim.jpg'),
+    imageAlt:
+      'A keeper holding a glider’s back paw steady with small clippers while it lies in its fleece pouch',
     tone: 'rose',
   },
   {
-    id: 'pantry',
-    name: 'Food & snack pantry',
-    tagline: 'Built for a nocturnal appetite',
+    id: 'main-food',
+    name: 'Frozen main food',
+    tagline: 'Fruit, vegetable and chicken',
     description:
-      'A small, carefully chosen pantry of staples, nectar, chicken meatballs and treats — portioned for real glider colonies and restocked weekly, so nothing sits on a shelf for months.',
-    price: 'RM 18',
-    unit: 'from, per pouch',
-    duration: 'Ready today',
+      'The everyday food we feed our own seven gliders: fruit, vegetable and chicken blended, set into a tray and frozen. Thaw one cube per glider at dusk — balanced and portioned, nothing artificial.',
+    price: 'RM 32',
+    unit: 'per 500 g tub',
+    duration: 'Frozen, ready today',
     includes: [
-      'Balanced daily staple and nectar blends',
-      'Chicken meatballs and calcium support',
+      '24 nutrient cubes per tub',
+      'Fruit, vegetable and chicken, blended smooth',
+      'Calcium and phosphorus already balanced',
       'Free portion guide with every first order',
+    ],
+    image: asset('/images/food-cubes.jpg'),
+    imageAlt:
+      'Orange nutrient cubes frozen in the studio’s pink portion tray, ready for the freezer',
+    tone: 'amber',
+  },
+  {
+    id: 'meatballs',
+    name: 'Chicken meatballs',
+    tagline: 'Boiled in plain water',
+    description:
+      'Chicken mince rolled by hand and boiled in plain water, then frozen. The review favourite for fussy eaters — serve one or two alongside their cubes at dusk.',
+    price: 'RM 24',
+    unit: 'per 150 g pack',
+    duration: 'Frozen, ready today',
+    includes: [
+      'Hand-rolled chicken mince, nothing added',
+      'Boiled in plain water, then frozen',
+      'One or two per glider alongside their cubes',
       'Local pickup or delivery on request',
     ],
-    image: asset('/images/starter-box.jpg'),
-    imageAlt: 'A pink pantry box of glider food and treats on a table',
-    tone: 'amber',
+    image: asset('/images/food-meatballs.jpg'),
+    imageAlt: 'A pot of pale chicken meatballs just boiled in plain water',
+    tone: 'mint',
   },
   {
     id: 'hotel',
     name: 'Hotel & boarding',
     tagline: 'A soft landing while you travel',
     description:
-      'A quiet, climate-controlled room with nightly playtime, fresh food and a photo update every evening. Bring their own cage and pouch, or use ours — either way, their routine stays intact.',
+      'A quiet, air-conditioned room with nightly playtime, fresh food and a photo update every evening. They stay in their own cage with their own pouch, so the routine — and the smell of home — stays intact.',
     price: 'RM 18',
     unit: 'per glider / night',
     duration: '2-night minimum',
     includes: [
-      'Private enclosure, cleaned twice daily',
+      'Their own cage in a private room, checked twice daily',
       'Fresh food served at their active hours',
       'Nightly photo and video update on WhatsApp',
-      'Medication and supplement routines followed',
+      'Medication and feeding routines followed',
     ],
-    image: asset('/images/boarding-suite.jpg'),
-    imageAlt: 'A quiet boarding enclosure with branches, a wheel and a sleeping pouch',
-    tone: 'mint',
+    image: asset('/images/glider-pouch.jpg'),
+    imageAlt: 'A sugar glider curled in its yellow fleece pouch inside its own cage',
+    tone: 'rose',
   },
 ]
 
 export type Product = {
   id: string
   name: string
-  category: 'Staple' | 'Treats' | 'Supplements' | 'Gear'
+  category: 'Staple' | 'Treats'
   price: number
   size: string
   blurb: string
@@ -105,69 +126,24 @@ export type Product = {
 export const products: Product[] = [
   {
     id: 'main-food-cubes',
-    name: 'Main Food Cubes',
+    name: 'Frozen Main Food',
     category: 'Staple',
     price: 32,
-    size: '500 g tub',
-    blurb: 'Fruit-and-veg cubes made in small batches and portioned for the week — no artificial ingredients, ready to serve, with calcium and phosphorus balanced.',
+    size: '500 g tub · 24 cubes',
+    blurb:
+      'Our everyday staple: fruit, vegetable and chicken blended, set into cubes and frozen. Thaw one cube per glider at dusk — balanced and portioned, nothing artificial.',
     image: asset('/images/food-cubes.jpg'),
     badge: 'Best seller',
-  },
-  {
-    id: 'nectar-blend',
-    name: 'Wild Nectar Blend',
-    category: 'Staple',
-    price: 28,
-    size: '250 ml bottle',
-    blurb: 'A smooth nectar to mix with water or drizzle over the staple — the first thing they go for at dusk.',
-    image: asset('/images/nectar-bottle.jpg'),
   },
   {
     id: 'chicken-meatballs',
     name: 'Chicken Meatballs',
     category: 'Treats',
     price: 24,
-    size: '150 g pack',
-    blurb: 'Hand-rolled meatballs for fussy eaters — the review favourite. Serve two or three alongside their staple.',
+    size: '150 g pack · frozen',
+    blurb:
+      'Chicken mince rolled by hand, boiled in plain water, then frozen. The review favourite for fussy eaters — serve one or two alongside their cubes.',
     image: asset('/images/food-meatballs.jpg'),
-  },
-  {
-    id: 'fruit-medley',
-    name: 'Fruit & Berry Medley',
-    category: 'Treats',
-    price: 18,
-    size: '120 g pouch',
-    blurb: 'Freeze-dried papaya, blueberry and apple pieces for training, bonding and tiny apologies.',
-    image: asset('/images/pantry-pouch.jpg'),
-    badge: 'New',
-  },
-  {
-    id: 'calcium-dust',
-    name: 'Calcium + Mineral Dust',
-    category: 'Supplements',
-    price: 26,
-    size: '60 g jar',
-    blurb: 'A fine dust for their staple, supporting bone health and the calcium-to-phosphorus balance gliders need.',
-    image: asset('/images/calcium-jar.jpg'),
-  },
-  {
-    id: 'bonding-pouch',
-    name: 'Cloud Bonding Pouch',
-    category: 'Gear',
-    price: 45,
-    size: 'One size · fleece',
-    blurb: 'A soft, breathable pouch that keeps them close to your heartbeat while they settle in.',
-    image: asset('/images/bonding-pouch.jpg'),
-  },
-  {
-    id: 'starter-pantry',
-    name: 'Starter Pantry Box',
-    category: 'Staple',
-    price: 88,
-    size: '5-piece set',
-    blurb: 'Staple, nectar, protein, calcium and a treat pouch — everything a new glider parent needs in week one.',
-    image: asset('/images/starter-box.jpg'),
-    badge: 'Save RM 40',
   },
 ]
 
@@ -186,14 +162,14 @@ export const boardingPerks = [
   },
   {
     title: 'Their routine, kept',
-    body: 'Send their supplements, medication or quirks. We follow your notes, not a generic schedule.',
+    body: 'Send their food, medication or quirks. We follow your notes, not a generic schedule.',
   },
 ]
 
 export const boardingChecklist = [
-  'Their own cage, if they are attached to it (or use ours — daily fee applies)',
+  'Their own cage — they stay in it, so the room smells like home',
   'Their favourite sleeping pouch, unwashed, so it smells like home',
-  'Any medication, supplements or special food, with written instructions',
+  'Any medication or special food, with written instructions',
   'A recent health note if they have seen a vet in the last month',
   'Emergency contact and your travel dates',
 ]
@@ -250,12 +226,12 @@ export const faqs = [
     a: 'Yes. Our bird room is separate from the glider room, with its own air handling and lighting schedule. Message us with your bird species and cage size for a quote.',
   },
   {
-    q: 'Can I use your cage instead of bringing mine?',
-    a: 'You can. Our enclosures are set up with branches, a pouch and a wheel, and are cleaned between guests. There is a small daily fee for cage use — it is confirmed before you book.',
+    q: 'Do I need to bring my cage?',
+    a: 'Please do. Gliders settle fastest in their own cage with their own pouch, so the stay happens at our place but in their setup. Bring the cage, the pouch and their usual food; we will show you where it goes at drop-off.',
   },
   {
     q: 'Do you sell gliders?',
-    a: 'No. We are a care studio, not a breeder. We focus on grooming, food and boarding, and we are happy to help you care for the glider you already have.',
+    a: 'No. We are a care studio, not a breeder. We focus on nail cutting, food and boarding, and we are happy to help you care for the glider you already have.',
   },
   {
     q: 'What if my glider is unwell?',
@@ -263,11 +239,11 @@ export const faqs = [
   },
   {
     q: 'How do I pay?',
-    a: 'Cash, DuitNow transfer or QR at the studio. For pantry orders, payment is confirmed on WhatsApp before pickup or delivery.',
+    a: 'Cash, DuitNow transfer or QR at the studio. For food orders, payment is confirmed on WhatsApp before pickup or delivery.',
   },
   {
-    q: 'Can you host grooming for my shop?',
-    a: 'Yes — we run grooming days and stock the pantry for pet shops and breeders. Message us with your location and expected number of gliders for a trade rate.',
+    q: 'Can you host nail-cutting days for my shop?',
+    a: 'Yes — we run nail-cutting days and supply our frozen food at trade rates to pet shops and breeders. Message us with your location and expected number of gliders.',
   },
 ]
 
@@ -278,7 +254,7 @@ export const values = [
   },
   {
     title: 'Small, honest batches',
-    body: 'The pantry is restocked weekly in small batches. If something is out of stock, we will tell you when it is back — not sell you an old pouch.',
+    body: 'Food is made weekly in small batches. If something is out of stock, we will tell you when it is back — not sell you an old tub.',
   },
   {
     title: 'Notes, not guesses',

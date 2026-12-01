@@ -152,8 +152,8 @@ export default function Services() {
               <div>
                 <h3>What we supply</h3>
                 <ul>
-                  <li>Nightly staple &amp; nectar blends</li>
-                  <li>Chicken meatballs and calcium support</li>
+                  <li>Frozen main food &amp; meatball packs</li>
+                  <li>Chicken meatball packs</li>
                   <li>Counter displays &amp; portion cards</li>
                 </ul>
               </div>
@@ -178,7 +178,7 @@ export default function Services() {
             </a>
           </div>
           <Reveal className="trade-detail__media" variant="scale">
-            <img src={asset('/images/pantry-pouch.jpg')} alt="A glider pantry pouch and a jar of dried fruit, ready for shop shelves" loading="lazy" />
+            <img src={asset('/images/pantry-flatlay.jpg')} alt="A flatlay of glider food preparation: a scoop, a jar of calcium, a bowl of dried larvae, papaya and blueberries" loading="lazy" />
             <div className="trade-detail__badge">
               <strong>No minimum order</strong>
               <span>Restock reminders included</span>

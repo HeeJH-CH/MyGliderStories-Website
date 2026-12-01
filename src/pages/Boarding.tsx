@@ -8,17 +8,17 @@ import { asset } from '../lib/asset'
 const rates = [
   { label: 'Sugar glider', detail: 'Private enclosure, nightly care, photo update', price: 'RM 18', unit: 'per night' },
   { label: 'Second glider', detail: 'Same enclosure, paired companions only', price: 'RM 12', unit: 'per night' },
-  { label: 'Cage use', detail: 'Branches, pouch, wheel — cleaned between guests', price: 'RM 5', unit: 'per night' },
   { label: 'Bird boarding', detail: 'Separate bird room, own lighting schedule', price: 'RM 12', unit: 'per bird / night' },
 ]
 
-const hotelFaqs = faqs.filter((faq) => ['Do you board birds too?', 'Can I use your cage instead of bringing mine?', 'How do I pay?', 'Do I need an appointment?'].includes(faq.q))
+const hotelFaqs = faqs.filter((faq) => ['Do you board birds too?', 'Do I need to bring my cage?', 'How do I pay?', 'Do I need an appointment?'].includes(faq.q))
 
 export default function Boarding() {
   return (
     <>
       <section className="page-hero page-hero--hotel">
-        <div className="shell page-hero__inner">
+        <div className="shell page-hero__split">
+          <div className="page-hero__inner">
           <Reveal as="p" className="eyebrow eyebrow--light" variant="fade">
             <span className="eyebrow__dot" />
             Hotel &amp; boarding · 2-night minimum
@@ -46,10 +46,15 @@ export default function Boarding() {
             >
               Ask for dates
             </a>
+            </Reveal>
+          </div>
+          <Reveal as="figure" className="page-hero__media" variant="scale" delay={120}>
+            <img
+              src={asset('/images/glider-pouch.jpg')}
+              alt="A sugar glider peeking out of its fleece pouch, hanging on the bars of its own cage"
+            />
+            <figcaption>Her own cage, her own pouch — in a room kept quiet</figcaption>
           </Reveal>
-        </div>
-        <div className="page-hero__media">
-          <img src={asset('/images/boarding-suite.jpg')} alt="A quiet boarding enclosure with a hanging fleece pouch" />
         </div>
         <Sparkles tone="white" count={6} />
       </section>
@@ -175,7 +180,7 @@ export default function Boarding() {
       <section className="section hotel-checklist">
         <div className="shell hotel-checklist__grid">
           <Reveal className="hotel-checklist__media" variant="left">
-            <img src={asset('/images/bonding-pouch.jpg')} alt="A sugar glider tucked into a red fleece carrier pouch" loading="lazy" />
+            <img src={asset('/images/bonding-pouch.jpg')} alt="A sugar glider curled inside a red mesh travel pouch" loading="lazy" />
             <div className="hotel-checklist__tag">Bring the smelly pouch. It helps.</div>
           </Reveal>
           <div>

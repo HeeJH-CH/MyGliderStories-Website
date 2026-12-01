@@ -8,7 +8,7 @@ import { BRAND, products, waLink } from '../data/content'
 type Line = { id: string; qty: number }
 
 const STORAGE_KEY = 'mgs-order-v1'
-const categories = ['All', 'Staple', 'Treats', 'Supplements', 'Gear'] as const
+const categories = ['All', 'Staple', 'Treats'] as const
 
 function readLines(): Line[] {
   try {
@@ -98,8 +98,8 @@ export default function Pantry() {
             </h1>
           </Reveal>
           <Reveal as="p" className="page-hero__lede" delay={140}>
-            A short, honest shelf: a balanced staple, a nectar they actually finish, chicken meatballs,
-            calcium support and a few soft things. Build an order here, send it on WhatsApp, pay on pickup.
+            Two things, made properly: frozen main food in nutrient cubes, and chicken meatballs boiled in
+            plain water. Build an order here, send it on WhatsApp, pay on pickup.
           </Reveal>
           <Reveal className="page-hero__meta" delay={200}>
             <span>Restocked weekly</span>
@@ -166,12 +166,12 @@ export default function Pantry() {
             <div>
               <span className="pantry-notes__icon" aria-hidden="true">✦</span>
               <h3>Free portion guide</h3>
-              <p>Every first order comes with a printed guide to amounts, timing and treats.</p>
+              <p>Every first order comes with a printed guide to amounts, timing and thawing.</p>
             </div>
             <div>
               <span className="pantry-notes__icon" aria-hidden="true">✦</span>
               <h3>Fresh, not dusty</h3>
-              <p>We pack in small batches and date every pouch. Ask us for the pack date any time.</p>
+              <p>We pack in small batches and date every tub. Ask us for the pack date any time.</p>
             </div>
             <div>
               <span className="pantry-notes__icon" aria-hidden="true">✦</span>
@@ -185,7 +185,10 @@ export default function Pantry() {
           <div className="shop-trade">
             <div>
               <h3>Run a pet shop?</h3>
-              <p>Stock the pantry at trade rates, with no minimum order and restock reminders.</p>
+              <p>
+                Stock the pantry at trade rates, with no minimum order and restock reminders. Our food is
+                also carried at Pet Tales and 7th Avenue Veterinary Clinic.
+              </p>
             </div>
             <a
               className="btn btn--outline-dark"
@@ -215,7 +218,7 @@ export default function Pantry() {
         {detailed.length === 0 ? (
           <div className="drawer__empty">
             <p>Nothing here yet.</p>
-            <span>Add a pouch and we will build the message for you.</span>
+            <span>Add a tub or a pack and we will build the message for you.</span>
             <button type="button" className="text-link" onClick={() => setOpen(false)}>
               Back to the pantry <Arrow />
             </button>

@@ -104,13 +104,18 @@ Booking messages are built in two places and must stay in sync:
 
 ## Photos
 
-`public/images/` holds the studio's own photographs plus a few composed images (`og-image.jpg`,
-`poster-*.jpg`). Keep filenames stable — `content.ts` references them directly. `sharp` is installed
-as a dev dependency for one-off resizing/format work; the build itself does not process images.
+`public/images/` holds the studio's photography and the product shots used across the site
+(`og-image.jpg` is a copy of the hero). Keep filenames stable — `content.ts` references them
+directly. `sharp` is installed as a dev dependency for one-off resizing/format work; the build
+itself does not process images.
 
 ## House rules
 
-- No AI-generated animal or food photos — only the studio's real photography.
+- Photography is the studio's own: real sugar gliders, their real food and their real cage setups.
+  Never add generated glider images — earlier attempts read as raccoons. If a new shot is needed,
+  ask the owner for a photo; the food must stay true to the real range (frozen main food in
+  nutrient cubes and chicken meatballs boiled in plain water) with no invented
+  products such as a bottled nectar.
 - No duplicate photo on the same page.
 - Every route must survive a hard refresh (hash router + `404.html`).
 - Keep `bun run build` green before pushing; that is exactly what CI runs, plus the deploy.

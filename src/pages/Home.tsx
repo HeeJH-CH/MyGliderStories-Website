@@ -2,12 +2,14 @@ import { Link } from 'react-router-dom'
 import { ChapterRail, type Chapter } from '../components/ChapterRail'
 import { openQuickBook } from '../components/QuickBook'
 import { Reveal } from '../components/Reveal'
+import { Counter } from '../components/Counter'
+import { Magnetic } from '../components/Magnetic'
 import { Marquee } from '../components/Marquee'
 import { Sparkles } from '../components/Sparkles'
 import { TiltCard } from '../components/TiltCard'
 import { Arrow, FaqList, SectionHead } from '../components/ui'
-import { BRAND, boardingPerks, careSteps, faqs, products, services, testimonials, waLink } from '../data/content'
-import { scrollToId, useParallax } from '../lib/hooks'
+import { BRAND, boardingPerks, careSteps, faqs, services, testimonials, waLink } from '../data/content'
+import { scrollToId } from '../lib/hooks'
 import { asset } from '../lib/asset'
 
 const chapters: Chapter[] = [
@@ -16,8 +18,6 @@ const chapters: Chapter[] = [
   { id: 'care', label: 'Care' },
   { id: 'visit', label: 'A visit' },
   { id: 'hotel', label: 'Hotel' },
-  { id: 'pantry', label: 'Pantry' },
-  { id: 'gallery', label: 'Gallery' },
   { id: 'notes', label: 'Kind words' },
   { id: 'faq', label: 'FAQ' },
   { id: 'book', label: 'Book' },
@@ -35,28 +35,19 @@ const marqueeItems = [
 
 const stats = [
   { value: BRAND.followers, label: 'Glider parents following' },
-  { value: '2019', label: 'First soft file, first trim' },
+  { value: '14+', label: 'Years keeping sugar gliders' },
   { value: 'RM 15', label: 'Grooming, per glider' },
   { value: '1', label: 'Family in the studio at a time' },
 ]
 
 export default function Home() {
-  const collageRef = useParallax<HTMLImageElement>(-0.05)
-  const galleryRef = useParallax<HTMLImageElement>(0.06)
 
   return (
     <div className="home-snap">
       <ChapterRail chapters={chapters} />
 
       <section id="top" className="hero">
-        <div className="hero__media">
-          <img
-            src={asset('/images/hero-glider-wide.jpg')}
-            alt="A sugar glider gripping a eucalyptus branch in the dark"
-          />
-          <span className="hero__sweep" aria-hidden="true" />
-        </div>
-        <div className="hero__wash" aria-hidden="true" />
+        <div className="hero__aura" aria-hidden="true" />
         <Sparkles className="hero__sparkles" />
 
         <div className="shell hero__frame">
@@ -79,26 +70,63 @@ export default function Home() {
                 </span>
               </span>
             </h1>
-            <div className="hero__bottom">
-              <Reveal as="p" className="hero__lede" variant="blur" delay={220}>
-                Gentle nail trims, a pantry built for nocturnal appetites, and a quiet hotel for the
-                nights you are away — one appointment at a time.
-              </Reveal>
-              <Reveal className="hero__actions" variant="zoom" delay={320}>
-                <button type="button" className="btn btn--amber" onClick={openQuickBook}>
-                  Book an appointment <Arrow />
-                </button>
-                <a
-                  className="btn btn--ghost"
-                  href={waLink('Hi MyGliderStories! I would like to order from the pantry.')}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Order from the pantry
-                </a>
-              </Reveal>
-            </div>
+            <Reveal className="hero__copy" delay={180}>
+              <p className="hero__lede">
+                Gentle nail trims, food made for a nocturnal appetite, and a quiet hotel for the nights
+                you are away — one family in the studio at a time.
+              </p>
+              <div className="hero__actions">
+                <Magnetic>
+                  <button type="button" className="btn btn--amber" onClick={openQuickBook}>
+                    Book an appointment <Arrow />
+                  </button>
+                </Magnetic>
+                <Magnetic strength={7}>
+                  <a
+                    className="btn btn--ghost"
+                    href={waLink('Hi MyGliderStories! I would like to order from the pantry.')}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Order from the pantry
+                  </a>
+                </Magnetic>
+              </div>
+              <ul className="hero__facts">
+                <li>
+                  <strong>14+</strong>
+                  years with gliders
+                </li>
+                <li>
+                  <strong>7</strong>
+                  living in the studio
+                </li>
+                <li>
+                  <strong>1</strong>
+                  family at a time
+                </li>
+              </ul>
+            </Reveal>
           </div>
+
+          <Reveal as="div" className="hero__visual" variant="scale" delay={120}>
+            <figure className="hero__photo">
+              <img
+                src={asset('/images/glider-hand.jpg')}
+                alt="One of our sugar gliders sitting on an open hand, tail curled around the palm"
+              />
+              <figcaption>
+                <span>Handled every day</span>
+                never rushed, never scruffed
+              </figcaption>
+            </figure>
+            <figure className="hero__inset">
+              <img
+                src={asset('/images/glider-portrait.jpg')}
+                alt="Close-up of a sugar glider's face, dark eye mask and pink nose"
+              />
+            </figure>
+          </Reveal>
         </div>
 
         <div className="hero__bar">
@@ -120,7 +148,9 @@ export default function Home() {
         <div className="shell stats-band__grid">
           {stats.map((stat) => (
             <Reveal className="stat" key={stat.label}>
-              <p className="stat__value">{stat.value}</p>
+              <p className="stat__value">
+                <Counter value={stat.value} />
+              </p>
               <p className="stat__label">{stat.label}</p>
             </Reveal>
           ))}
@@ -129,13 +159,11 @@ export default function Home() {
 
       <section id="intro" className="section intro">
         <div className="shell intro__grid">
-          <Reveal className="intro__media" variant="scale">
-            <div className="intro__frame">
-              <img ref={collageRef} src={asset('/images/glider-portrait.jpg')} alt="Close-up of a sugar glider's face in low light" loading="lazy" />
-              <div className="intro__tag">
-                <span>Our promise</span>
-                <strong>No sedation. No scruffing. No rush.</strong>
-              </div>
+                      <Reveal className="intro__media" variant="scale">
+            <div className="intro__panel">
+              <img className="intro__panel-mark" src={asset('/logo-glider.png')} alt="" loading="lazy" />
+              <blockquote>No sedation.<br />No scruffing.<br />No rush.</blockquote>
+              <span className="intro__panel-note">The promise behind every appointment</span>
             </div>
           </Reveal>
 
@@ -187,7 +215,7 @@ export default function Home() {
             eyebrow="What we do"
             title={
               <>
-                Three small services,
+                Four things,
                 <br />
                 done <em>properly.</em>
               </>
@@ -251,7 +279,7 @@ export default function Home() {
               between your hello and your goodbye.
             </p>
             <div className="care-story__photo">
-              <img src={asset('/images/glider-branch.jpg')} alt="A sugar glider climbing a eucalyptus branch after dark" loading="lazy" />
+              <img src={asset('/images/hero-glider-wide.jpg')} alt="A sugar glider lying along a branch, its dark dorsal stripe and eye mask clear in the low light" loading="lazy" />
             </div>
             <span className="care-story__caption">One paw at a time, on their terms</span>
           </div>
@@ -316,7 +344,7 @@ export default function Home() {
               </div>
             </div>
             <div className="hotel-teaser__media">
-              <img src={asset('/images/bonding-pouch.jpg')} alt="A sugar glider tucked inside a red fleece travel pouch" loading="lazy" />
+              <img src={asset('/images/bonding-pouch.jpg')} alt="A sugar glider curled inside a red mesh travel pouch" loading="lazy" />
               <div className="hotel-teaser__note">
                 <span className="hotel-teaser__note-dot" />
                 <div>
@@ -325,82 +353,6 @@ export default function Home() {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="pantry" className="section pantry-preview">
-        <div className="shell">
-          <SectionHead
-            eyebrow="The pantry"
-            title={
-              <>
-                Food for the hours
-                <br />
-                they are <em>awake.</em>
-              </>
-            }
-            lede="Small batches, honest labels, and a portion guide with your first order. Pick up at the studio or ask us to arrange delivery."
-            action={
-              <Link to="/pantry" className="btn btn--outline-dark">
-                Shop the pantry <Arrow />
-              </Link>
-            }
-          />
-          <div className="product-preview">
-            {products.slice(0, 3).map((product, index) => (
-              <Reveal key={product.id} delay={index * 80}>
-                <Link to="/pantry" className="preview-card">
-                  <div className="preview-card__media">
-                    <img src={product.image} alt={product.name} loading="lazy" />
-                    {product.badge && <span className="badge">{product.badge}</span>}
-                  </div>
-                  <div className="preview-card__body">
-                    <span className="preview-card__cat">{product.category}</span>
-                    <h3>{product.name}</h3>
-                    <p>{product.blurb}</p>
-                    <div className="preview-card__foot">
-                      <strong>RM {product.price}</strong>
-                      <span>{product.size}</span>
-                    </div>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="gallery" className="section gallery">
-        <div className="shell">
-          <SectionHead
-            eyebrow="From the studio"
-            title={
-              <>
-                Nights, noses and
-                <br />
-                small <em>milestones.</em>
-              </>
-            }
-            action={
-              <a href={BRAND.instagram} target="_blank" rel="noreferrer" className="btn btn--outline-dark">
-                {BRAND.instagramHandle} <Arrow />
-              </a>
-            }
-          />
-          <div className="gallery__grid">
-            <Reveal variant="scale" className="gallery__item">
-              <img src={asset('/images/real-bike.jpg')} alt="A sugar glider in a tiny helmet sitting on a toy motorbike" loading="lazy" />
-              <span>Helmet on, engine off</span>
-            </Reveal>
-            <Reveal variant="scale" delay={80} className="gallery__item">
-              <img src={asset('/images/real-pair.jpg')} alt="Two sugar gliders climbing side by side, dark dorsal stripes and pink paws visible" loading="lazy" />
-              <span>Double act</span>
-            </Reveal>
-            <Reveal variant="scale" delay={160} className="gallery__item">
-              <img ref={galleryRef} src={asset('/images/hero-glider.jpg')} alt="A sugar glider gripping a eucalyptus branch after dark" loading="lazy" />
-              <span>After lights out</span>
-            </Reveal>
           </div>
         </div>
       </section>
@@ -443,20 +395,20 @@ export default function Home() {
               For pet shops, breeders &amp; groomers
             </p>
             <h2>
-              Stock the pantry.
+              Stock our food.
               <br />
-              Host a <em>grooming day.</em>
+              Host a <em>nail day.</em>
             </h2>
             <p>
-              We supply small pet shops and breeders across the Klang Valley with glider staples, nectar
-              and calcium support — plus pop-up grooming days for your customers. Trade pricing, clear
-              labels and restock reminders, without a minimum order.
+              We supply small pet shops and breeders across the Klang Valley with frozen main food and
+              chicken meatballs — plus nail-cutting days for your customers. Trade pricing, clear labels
+              and restock reminders, without a minimum order.
             </p>
           </div>
           <div className="trade__side">
             <ul>
-              <li>Wholesale pantry boxes</li>
-              <li>In-store grooming days</li>
+              <li>Wholesale food orders</li>
+              <li>In-store nail-cutting days</li>
               <li>Staff care briefing</li>
               <li>No minimum order</li>
             </ul>

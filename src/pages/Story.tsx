@@ -13,19 +13,19 @@ const press = [
     alt: 'Facebook recommendations for MyGliderStories from Xi Yue, Sann Gew and Wendy Gilders',
   },
   {
-    src: asset('/images/poster-mainfood.jpg'),
-    label: 'Main food · fruit & veg',
-    alt: 'MyGliderStories main food poster: fruit and vegetable cubes, no artificial ingredients, ready to serve',
+    src: asset('/images/pantry-flatlay.jpg'),
+    label: 'Pantry · packed for pickup',
+    alt: 'A flatlay of glider food preparation: a scoop, a jar of calcium, a bowl of dried larvae, papaya and blueberries',
   },
   {
-    src: asset('/images/poster-meatballs.jpg'),
-    label: 'Meatballs · original & purple',
-    alt: 'Meatball range poster showing the original, purple and red varieties',
+    src: asset('/images/food-meatballs.jpg'),
+    label: 'Meatballs · boiled, then frozen',
+    alt: 'Chicken meatballs simmering in a pot of plain water',
   },
   {
-    src: asset('/images/poster-hotel.jpg'),
-    label: 'Hotel poster · balik kampung',
-    alt: 'Sugar glider hotel and boarding poster with WhatsApp booking details and QR code',
+    src: asset('/images/nails-trim.jpg'),
+    label: 'Nail trim · studio service',
+    alt: 'A keeper trimming a sugar glider’s back paw with small clippers',
   },
 ]
 
@@ -38,7 +38,7 @@ const milestones = [
   {
     year: '2021',
     title: 'The pantry starts',
-    body: 'Friends kept asking what to feed. We began mixing small batches of staple and nectar in the kitchen, labelled by hand.',
+    body: 'Friends kept asking what to feed. We began blending main food, rolling meatballs and freezing both in the kitchen, labelled by hand.',
   },
   {
     year: '2023',
@@ -79,10 +79,10 @@ export default function Story() {
         <Sparkles />
         <div className="story-hero__collage">
           <div className="story-hero__img story-hero__img--a">
-            <img ref={portraitRef} src={asset('/images/glider-portrait.jpg')} alt="Close-up of a sugar glider's face" />
+            <img ref={portraitRef} src={asset('/images/glider-pouch.jpg')} alt="A sugar glider peeking out of a fleece sleeping pouch hanging in its cage" />
           </div>
           <div className="story-hero__img story-hero__img--b">
-            <img ref={foodRef} src={asset('/images/real-pouch.jpg')} alt="A sugar glider peeking out of a watermelon sleeping pouch in its cage" />
+            <img ref={foodRef} src={asset('/images/glider-portrait.jpg')} alt="Close-up of a sugar glider's face, dark eye mask and pink nose in focus" />
           </div>
           <span className="story-hero__caption">The studio, after hours</span>
         </div>
@@ -95,6 +95,11 @@ export default function Story() {
             <em> everything</em> — including how you hold it.”
           </Reveal>
           <div className="story-intro__side">
+            <p>
+              We have kept sugar gliders for more than fourteen years, and seven of them live here.
+              Everything on this site was tried on them first: the frozen food, the trims, the hotel
+              nights.
+            </p>
             <p>
               We started because a trim felt impossible to get right: the wrong light, the wrong grip, a
               queue of strangers. Gliders remember that. So we built a place where the appointment is the
@@ -173,13 +178,13 @@ export default function Story() {
         <div className="shell">
           <div className="story-gallery__grid">
             <Reveal variant="scale">
-              <img src={asset('/images/real-pair.jpg')} alt="Two sugar gliders climbing side by side over yellow fabric" loading="lazy" />
+              <img src={asset('/images/hero-glider-wide.jpg')} alt="A sugar glider lying along a branch, dark dorsal stripe and eye mask clear" loading="lazy" />
             </Reveal>
             <Reveal variant="scale" delay={70}>
-              <img src={asset('/images/real-hand.jpg')} alt="A sugar glider held on its back in a keeper's hand during a nail trim" loading="lazy" />
+              <img src={asset('/images/glider-hand.jpg')} alt="A sugar glider sitting on an open hand, tail curled around the palm" loading="lazy" />
             </Reveal>
             <Reveal variant="scale" delay={140}>
-              <img src={asset('/images/glider-branch.jpg')} alt="A sugar glider climbing a branch at night" loading="lazy" />
+              <img src={asset('/images/bonding-pouch.jpg')} alt="A sugar glider curled inside a red mesh travel pouch" loading="lazy" />
             </Reveal>
           </div>
           <div className="story-gallery__foot">
@@ -202,7 +207,7 @@ export default function Story() {
                 not a <em>mock-up.</em>
               </>
             }
-            lede="Reviews, the food we actually make, and the hotel poster that goes out every school holiday — screenshots and all."
+            lede="Reviews, the food we actually pack, and the hotel room set for the night — the same pictures that go out on the page."
           />
           <div className="press-wall__grid">
             {press.map((item, index) => (
