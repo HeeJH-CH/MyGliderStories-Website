@@ -163,11 +163,25 @@ export const careMenu = [
   { label: 'Special care', detail: 'Pregnancy, medication or a special diet', price: 'Quoted', unit: 'after we chat' },
 ]
 
+export type VariantChoice = { id: string; label: string; note?: string }
+
+export type VariantGroup = { key: string; label: string; choices: VariantChoice[] }
+
 export type ProductVariant = {
   id: string
   label: string
   detail: string
   price: number
+  /** Choice id per group key — how the card works out which variant is selected. */
+  options: Record<string, string>
+}
+
+/** Optional extras the customer can stack on one item (e.g. supplements in a batch). */
+export type ProductAddons = {
+  key: string
+  label: string
+  price: number
+  choices: VariantChoice[]
 }
 
 export type Product = {
@@ -179,8 +193,69 @@ export type Product = {
   image: string
   imageAlt: string
   badge?: string
+  groups: VariantGroup[]
   variants: ProductVariant[]
+  addons?: ProductAddons
 }
+
+const foodSizes = [
+  { id: 'small', label: 'Small', basic: 10, chicken: 25 },
+  { id: 'large', label: 'Large', basic: 18, chicken: 38 },
+] as const
+
+const supplementChoices: VariantChoice[] = [
+  { id: 'calcium', label: 'Calcium', note: 'Mixed into the batch' },
+  { id: 'multivitamin', label: 'Multivitamin', note: 'Mixed into the batch' },
+  { id: 'ensure', label: 'Ensure', note: 'Mixed into the batch' },
+]
+
+const foodVariants = (series: 'basic' | 'chicken', detail: string): ProductVariant[] =>
+  foodSizes.map((size) => ({
+    id: `${series}-${size.id}`,
+    label: size.label,
+    detail,
+    price: size[series],
+    options: { size: size.id },
+  }))
+
+const foodGroups: VariantGroup[] = [
+  {
+    key: 'size',
+    label: 'Size',
+    choices: [
+      { id: 'small', label: 'Small' },
+      { id: 'large', label: 'Large' },
+    ],
+  },
+]
+
+const foodAddons: ProductAddons = {
+  key: 'supplements',
+  label: 'Supplements',
+  price: 5,
+  choices: supplementChoices,
+}
+
+const meatballFlavours = [
+  { id: 'ori', label: 'ORI', note: 'Mix of veg' },
+  { id: 'red', label: 'RED', note: 'Beetroot' },
+  { id: 'purple', label: 'PURPLE', note: 'Purple cabbage' },
+] as const
+
+const meatballSizes = [
+  { id: '50g', label: '50 g', price: 8, note: 'Trial pack' },
+  { id: '100g', label: '100 g', price: 13, note: 'Regular pack' },
+] as const
+
+const meatballVariants: ProductVariant[] = meatballFlavours.flatMap((flavour) =>
+  meatballSizes.map((size) => ({
+    id: `${flavour.id}-${size.id}`,
+    label: `${flavour.label} · ${size.label}`,
+    detail: `${flavour.note} · ${size.note}`,
+    price: size.price,
+    options: { flavour: flavour.id, size: size.id },
+  })),
+)
 
 export const products: Product[] = [
   {
@@ -188,43 +263,54 @@ export const products: Product[] = [
     name: 'Frozen Main Food · Basic',
     category: 'Main food',
     blurb:
-      'Fruit and vegetable blended to the calcium-to-phosphorus ratio a glider needs, set into cubes and frozen in small batches. Ask for calcium, multivitamin or Ensure to be mixed in.',
-    note: 'With calcium, multivitamin or Ensure: RM 15 small / RM 28 large.',
+      'Fruit and vegetable blended to the calcium-to-phosphorus ratio a glider needs, set into cubes and frozen in small batches. Pick a size, then add any supplements you want mixed into that batch.',
+    note: 'Extra fruit or veg can be added for RM 5 — tell us in the notes.',
     image: asset('/images/food-cubes.jpg'),
     imageAlt: 'Orange main-food cubes packed into a clear tub with the mygliderstories label on the lid',
     badge: 'Best seller',
-    variants: [
-      { id: 'small', label: 'Small', detail: 'Basic only', price: 10 },
-      { id: 'large', label: 'Large', detail: 'Basic only', price: 18 },
-    ],
+    groups: foodGroups,
+    variants: foodVariants('basic', 'Fruits + veg'),
+    addons: foodAddons,
   },
   {
     id: 'main-food-chicken',
     name: 'Frozen Main Food · Chicken',
     category: 'Main food',
     blurb:
-      'The same fruit and vegetable base with chicken blended in, for gliders who need a little more. Cubed, labelled and frozen the day it is made.',
-    note: 'With calcium, multivitamin or Ensure: RM 30 small / RM 48 large.',
+      'The same fruit and vegetable base with chicken blended in, for gliders who need a little more. Pick a size, then add any supplements — cubed, labelled and frozen the day it is made.',
+    note: 'Extra fruit or veg can be added for RM 5 — tell us in the notes.',
     image: asset('/images/food-prep.jpg'),
     imageAlt: 'Four tubs of freshly blended main food, poured and ready for the freezer',
-    variants: [
-      { id: 'small', label: 'Small', detail: 'Fruit + veg + chicken', price: 25 },
-      { id: 'large', label: 'Large', detail: 'Fruit + veg + chicken', price: 38 },
-    ],
+    groups: foodGroups,
+    variants: foodVariants('chicken', 'Fruits + veg + chicken'),
+    addons: foodAddons,
   },
   {
     id: 'chicken-meatballs',
     name: 'Chicken Meatballs',
     category: 'Meatballs',
     blurb:
-      'Chicken mince rolled by hand, boiled in plain water, then frozen. Three flavours: ORI (mix of veg), RED (beetroot) and PURPLE (purple cabbage). Tell us which one in your order note.',
+      'Chicken mince rolled by hand, boiled in plain water, then frozen. Choose a flavour — ORI (mix of veg), RED (beetroot) or PURPLE (purple cabbage) — and a pack size.',
     note: 'One or two meatballs alongside their cubes at dusk.',
     image: asset('/images/food-meatballs.jpg'),
     imageAlt: 'Chicken meatballs in a pot of plain water, freshly boiled before freezing',
-    variants: [
-      { id: '50g', label: '50 g', detail: 'Trial pack', price: 8 },
-      { id: '100g', label: '100 g', detail: 'Regular pack', price: 13 },
+    groups: [
+      {
+        key: 'flavour',
+        label: 'Flavour',
+        choices: meatballFlavours.map((flavour) => ({
+          id: flavour.id,
+          label: flavour.label,
+          note: flavour.note,
+        })),
+      },
+      {
+        key: 'size',
+        label: 'Pack size',
+        choices: meatballSizes.map((size) => ({ id: size.id, label: size.label })),
+      },
     ],
+    variants: meatballVariants,
   },
 ]
 

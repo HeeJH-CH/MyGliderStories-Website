@@ -1,55 +1,55 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Reveal } from '../components/Reveal'
 import { Sparkles } from '../components/Sparkles'
 import { Arrow } from '../components/ui'
 import { BRAND, waLink } from '../data/content'
-
-const serviceOptions = [
-  'Nail cutting (RM 12)',
-  'Full grooming (RM 20)',
-  'Hotel & boarding',
-  'Pantry order',
-  'Trade / pet shop enquiry',
-  'Something else',
-]
-
-const timeSlots = ['Morning · 10am – 12pm', 'Afternoon · 1pm – 4pm', 'Evening · 6pm – 9pm', 'Any time works']
-
-type FormState = {
-  name: string
-  phone: string
-  service: string
-  gliders: string
-  date: string
-  time: string
-  notes: string
-}
-
-const emptyForm: FormState = {
-  name: '',
-  phone: '',
-  service: serviceOptions[0],
-  gliders: '1',
-  date: '',
-  time: timeSlots[0],
-  notes: '',
-}
+import {
+  HOTEL_SERVICE,
+  addDays,
+  buildBookingMessage,
+  emptyBooking,
+  foodOptions,
+  serviceKind,
+  serviceOptions,
+  stayEstimate,
+  stayNights,
+  timeSlots,
+  today as todayIso,
+  validateBooking,
+  type BookingForm,
+} from '../lib/booking'
 
 export default function Book() {
   const [params] = useSearchParams()
-  const [form, setForm] = useState<FormState>(() => ({
-    ...emptyForm,
-    service:
-      params.get('service') === 'boarding'
-        ? serviceOptions.find((option) => option === 'Hotel & boarding') ?? emptyForm.service
-        : emptyForm.service,
+  const [form, setForm] = useState<BookingForm>(() => ({
+    ...emptyBooking,
+    service: params.get('service') === 'boarding' ? HOTEL_SERVICE : emptyBooking.service,
   }))
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  const today = useMemo(() => new Date().toISOString().split('T')[0], [])
+  const minDate = useMemo(() => todayIso(), [])
+  const kind = serviceKind(form.service)
+  const hotel = kind === 'hotel'
+  const appointment = kind === 'appointment'
+  const pantry = kind === 'pantry'
+  const nights = hotel ? stayNights(form) : 0
+  const estimate = hotel ? stayEstimate(form) : 0
+  const checkOutMin = addDays(form.checkIn || minDate, 2)
+  const heading = hotel
+    ? 'Hotel stay request'
+    : appointment
+      ? 'Appointment request'
+      : pantry
+        ? 'Pantry order'
+        : 'Message the studio'
+  const action = hotel
+    ? 'Send stay request on WhatsApp'
+    : appointment
+      ? 'Send request on WhatsApp'
+      : 'Send on WhatsApp'
 
   useEffect(() => {
     if (!copied) return
@@ -57,35 +57,20 @@ export default function Book() {
     return () => window.clearTimeout(timer)
   }, [copied])
 
-  const message = useMemo(() => {
-    return [
-      `Hi MyGliderStories! I would like to book an appointment.`,
-      ``,
-      `Name: ${form.name || '—'}`,
-      `WhatsApp: ${form.phone || '—'}`,
-      `Service: ${form.service}`,
-      `Gliders: ${form.gliders || '1'}`,
-      `Preferred date: ${form.date || 'flexible'}`,
-      `Preferred time: ${form.time}`,
-      form.notes ? `Notes: ${form.notes}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n')
-  }, [form])
+  const message = useMemo(() => buildBookingMessage(form), [form])
 
-  const update = (key: keyof FormState) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    setForm((current) => ({ ...current, [key]: event.target.value }))
-    setError('')
-  }
+  const update =
+    (key: keyof BookingForm) =>
+    (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+      setForm((current) => ({ ...current, [key]: event.target.value }))
+      setError('')
+    }
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
-    if (!form.name.trim() || !form.phone.trim()) {
-      setError('Please add your name and WhatsApp number so we can reply.')
-      return
-    }
-    if (form.phone.replace(/\D/g, '').length < 8) {
-      setError('That WhatsApp number looks short — please check it.')
+    const problem = validateBooking(form)
+    if (problem) {
+      setError(problem)
       return
     }
     setError('')
@@ -107,8 +92,7 @@ export default function Book() {
       <section className="page-hero page-hero--book">
         <div className="shell page-hero__inner">
           <Reveal as="p" className="eyebrow" variant="fade">
-            <span className="eyebrow__dot" />
-            Appointments · Confirmed by WhatsApp
+            <span className="eyebrow__dot" /> Appointments · Confirmed by WhatsApp
           </Reveal>
           <Reveal delay={60}>
             <h1>
@@ -117,8 +101,9 @@ export default function Book() {
             </h1>
           </Reveal>
           <Reveal as="p" className="page-hero__lede" delay={140}>
-            Tell us a little about your glider and when you are free. Nothing is charged here — we reply
-            on WhatsApp to confirm the time, the rate and what to bring.
+            Tell us what they need and when you are free. For hotel stays, add the check-in and check-out
+            dates and how many gliders are coming. Nothing is paid here — the request goes straight to
+            WhatsApp, where we confirm the date, the stay and the rate.
           </Reveal>
         </div>
         <Sparkles count={6} />
@@ -145,17 +130,17 @@ export default function Book() {
               <ul>
                 <li>Appointments only — no walk-ins</li>
                 <li>Grooming: about 20 minutes</li>
-                <li>Hotel: 2-night minimum</li>
+                <li>Hotel: 2-night minimum, dates confirmed on WhatsApp</li>
               </ul>
             </div>
 
             <div className="info-card">
               <h3>What happens next</h3>
               <ul>
-                <li>We confirm the slot and rate on WhatsApp</li>
+                <li>Your details open in WhatsApp, ready to send</li>
+                <li>We reply there to confirm the date, the stay and the rate</li>
                 <li>We send parking notes and the studio gate code</li>
                 <li>Bring their pouch — it helps them settle</li>
-                <li>You leave with a care note and their weight</li>
               </ul>
             </div>
           </aside>
@@ -165,11 +150,12 @@ export default function Book() {
               <span className="sent__mark" aria-hidden="true">
                 ✓
               </span>
-              <h2>Almost booked.</h2>
+              <h2>One last step on WhatsApp.</h2>
               <p>
-                WhatsApp should have opened with your details ready to send. If it did not, copy the
-                message below and send it to {BRAND.whatsappDisplay} — we will confirm your slot from
-                there.
+                WhatsApp should have opened with your details ready to send. Send it to{' '}
+                {BRAND.whatsappDisplay} and we will reply{' '}
+                {hotel ? 'to confirm availability for your dates' : appointment ? 'to confirm your slot' : 'in the chat'}.
+                If nothing opened, copy the message below.
               </p>
               <div className="sent__preview">{message}</div>
               <div className="sent__actions">
@@ -187,27 +173,22 @@ export default function Book() {
           ) : (
             <form className="book__form" onSubmit={submit} noValidate>
               <div className="form-head">
-                <h2>Appointment request</h2>
-                <p>Fields marked with an asterisk are all we really need. Everything else helps us prepare.</p>
+                <h2>{heading}</h2>
+                <p>
+                  {hotel
+                    ? 'Tell us the dates, how many gliders are staying and who is eating what. We confirm availability on WhatsApp — no online payment.'
+                    : appointment
+                      ? 'Choose a day and a window, and add as much detail as you like. We confirm the slot on WhatsApp.'
+                      : pantry
+                        ? 'Pantry food is priced per tub and pack, so it is ordered from the pantry rather than booked here. Build the list there and send it in one message.'
+                        : 'Tell us what you need and we will reply on WhatsApp. No appointment is booked by this form.'}
+                </p>
               </div>
 
               <div className="form-grid">
                 <div className="field">
                   <label htmlFor="name">Your name *</label>
                   <input id="name" name="name" value={form.name} onChange={update('name')} placeholder="Aisyah" autoComplete="name" required />
-                </div>
-                <div className="field">
-                  <label htmlFor="phone">WhatsApp number *</label>
-                  <input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    value={form.phone}
-                    onChange={update('phone')}
-                    placeholder="012 345 6789"
-                    autoComplete="tel"
-                    required
-                  />
                 </div>
                 <div className="field">
                   <label htmlFor="service">What do you need?</label>
@@ -217,30 +198,125 @@ export default function Book() {
                     ))}
                   </select>
                 </div>
-                <div className="field">
-                  <label htmlFor="gliders">How many gliders?</label>
-                  <input id="gliders" name="gliders" type="number" min="1" max="12" value={form.gliders} onChange={update('gliders')} />
-                </div>
-                <div className="field">
-                  <label htmlFor="date">Preferred date</label>
-                  <input id="date" name="date" type="date" min={today} value={form.date} onChange={update('date')} />
-                </div>
-                <div className="field">
-                  <label htmlFor="time">Preferred time</label>
-                  <select id="time" name="time" value={form.time} onChange={update('time')}>
-                    {timeSlots.map((slot) => (
-                      <option key={slot}>{slot}</option>
-                    ))}
-                  </select>
-                </div>
+                {(hotel || appointment) && (
+                  <div className="field">
+                    <label htmlFor="gliders">{hotel ? 'How many gliders staying? *' : 'How many gliders?'}</label>
+                    <input id="gliders" name="gliders" type="number" min="1" max="12" value={form.gliders} onChange={update('gliders')} required={hotel} />
+                  </div>
+                )}
+
+                {hotel ? (
+                  <>
+                    <div className="field">
+                      <label htmlFor="checkin">Check-in date *</label>
+                      <input
+                        id="checkin"
+                        name="checkin"
+                        type="date"
+                        min={minDate}
+                        value={form.checkIn}
+                        onChange={update('checkIn')}
+                        required
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="checkout">Check-out date *</label>
+                      <input
+                        id="checkout"
+                        name="checkout"
+                        type="date"
+                        min={checkOutMin}
+                        value={form.checkOut}
+                        onChange={update('checkOut')}
+                        required
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="time">Drop-off time</label>
+                      <select id="time" name="time" value={form.time} onChange={update('time')}>
+                        {timeSlots.map((slot) => (
+                          <option key={slot.value} value={slot.value}>
+                            {slot.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="food">Their food</label>
+                      <select id="food" name="food" value={form.food} onChange={update('food')}>
+                        {foodOptions.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="field field--full">
+                      <div className="stay-summary" aria-live="polite">
+                        {nights > 0 ? (
+                          <>
+                            <span>Your stay</span>
+                            <strong>
+                              {nights} night{nights === 1 ? '' : 's'} · {form.gliders || '1'} glider
+                              {Number(form.gliders) === 1 ? '' : 's'}
+                            </strong>
+                            <em>Estimated RM {estimate} — we confirm the final rate on WhatsApp</em>
+                          </>
+                        ) : (
+                          <>
+                            <span>Your stay</span>
+                            <strong>Choose a check-in and check-out date</strong>
+                            <em>Two-night minimum. The estimate appears here once the dates are set.</em>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </>
+                ) : appointment ? (
+                  <>
+                    <div className="field">
+                      <label htmlFor="date">Preferred date *</label>
+                      <input id="date" name="date" type="date" min={minDate} value={form.date} onChange={update('date')} required />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="time">Preferred time</label>
+                      <select id="time" name="time" value={form.time} onChange={update('time')}>
+                        {timeSlots.map((slot) => (
+                          <option key={slot.value} value={slot.value}>
+                            {slot.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </>
+                ) : pantry ? (
+                  <div className="field field--full">
+                    <div className="stay-summary">
+                      <span>Pantry orders</span>
+                      <strong>Order the food from the pantry instead.</strong>
+                      <em>
+                        Pick your tubs and packs, choose pickup or delivery, and send the finished order
+                        in one message.{' '}
+                        <Link to="/pantry" className="text-link">
+                          Open the pantry <Arrow />
+                        </Link>
+                      </em>
+                    </div>
+                  </div>
+                ) : null}
+
                 <div className="field field--full">
-                  <label htmlFor="notes">Anything we should know?</label>
+                  <label htmlFor="notes">Remarks</label>
                   <textarea
                     id="notes"
                     name="notes"
                     value={form.notes}
                     onChange={update('notes')}
-                    placeholder="Their names, age, diet, nervous around new people, travelling dates…"
+                    placeholder={
+                      hotel
+                        ? 'Their names, cage size, medication, flight dates…'
+                        : 'Their names, age, diet, nervous around new people, travelling dates…'
+                    }
                     rows={4}
                   />
                 </div>
@@ -250,11 +326,11 @@ export default function Book() {
 
               <div className="form-foot">
                 <button type="submit" className="btn btn--amber">
-                  Send request on WhatsApp <Arrow />
+                  {action} <Arrow />
                 </button>
                 <p>
-                  This opens WhatsApp with your details filled in. Nothing is booked or charged until we
-                  reply.
+                  Opens WhatsApp with your details filled in. Nothing is booked or charged here — we
+                  confirm everything in the chat.
                 </p>
               </div>
             </form>

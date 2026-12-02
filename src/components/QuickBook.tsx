@@ -2,40 +2,23 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Arrow } from './ui'
 import { waLink } from '../data/content'
-
-const serviceOptions = [
-  'Nail cutting (RM 12)',
-  'Full grooming (RM 20)',
-  'Hotel & boarding',
-  'Pantry order',
-  'Trade / pet shop enquiry',
-  'Something else',
-]
-
-const timeSlots = ['Morning · 10am – 12pm', 'Afternoon · 1pm – 4pm', 'Evening · 6pm – 9pm', 'Any time works']
+import {
+  addDays,
+  buildBookingMessage,
+  emptyBooking,
+  foodOptions,
+  serviceKind,
+  serviceOptions,
+  stayEstimate,
+  stayNights,
+  timeSlots,
+  today,
+  validateBooking,
+  type BookingForm,
+} from '../lib/booking'
 
 const focusableSelector =
   'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
-
-type FormState = {
-  name: string
-  phone: string
-  service: string
-  gliders: string
-  date: string
-  time: string
-  notes: string
-}
-
-const emptyForm: FormState = {
-  name: '',
-  phone: '',
-  service: serviceOptions[0],
-  gliders: '1',
-  date: '',
-  time: timeSlots[0],
-  notes: '',
-}
 
 type QuickBookProps = {
   open: boolean
@@ -48,11 +31,17 @@ export function openQuickBook() {
 }
 
 export function QuickBook({ open, onClose }: QuickBookProps) {
-  const [form, setForm] = useState<FormState>(emptyForm)
+  const [form, setForm] = useState<BookingForm>(emptyBooking)
   const [error, setError] = useState('')
   const panelRef = useRef<HTMLDivElement | null>(null)
 
-  const today = useMemo(() => new Date().toISOString().split('T')[0], [])
+  const minDate = useMemo(() => today(), [])
+  const kind = serviceKind(form.service)
+  const hotel = kind === 'hotel'
+  const appointment = kind === 'appointment'
+  const nights = hotel ? stayNights(form) : 0
+  const estimate = hotel ? stayEstimate(form) : 0
+  const checkOutMin = addDays(form.checkIn || minDate, 2)
 
   useEffect(() => {
     if (!open) return
@@ -93,35 +82,20 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
     }
   }, [open, onClose])
 
-  const message = useMemo(() => {
-    return [
-      `Hi MyGliderStories! I would like to book an appointment.`,
-      ``,
-      `Name: ${form.name || '—'}`,
-      `WhatsApp: ${form.phone || '—'}`,
-      `Service: ${form.service}`,
-      `Gliders: ${form.gliders || '1'}`,
-      `Preferred date: ${form.date || 'flexible'}`,
-      `Preferred time: ${form.time}`,
-      form.notes ? `Notes: ${form.notes}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n')
-  }, [form])
+  const message = useMemo(() => buildBookingMessage(form), [form])
 
-  const update = (key: keyof FormState) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    setForm((current) => ({ ...current, [key]: event.target.value }))
-    setError('')
-  }
+  const update =
+    (key: keyof BookingForm) =>
+    (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+      setForm((current) => ({ ...current, [key]: event.target.value }))
+      setError('')
+    }
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
-    if (!form.name.trim() || !form.phone.trim()) {
-      setError('Please add your name and WhatsApp number so we can reply.')
-      return
-    }
-    if (form.phone.replace(/\D/g, '').length < 8) {
-      setError('That WhatsApp number looks short — please check it.')
+    const problem = validateBooking(form)
+    if (problem) {
+      setError(problem)
       return
     }
     window.open(waLink(message), '_blank', 'noopener,noreferrer')
@@ -129,6 +103,29 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
   }
 
   if (!open) return null
+
+  const copy: Record<typeof kind, { title: string; lede: string; action: string }> = {
+    appointment: {
+      title: 'Book a slot',
+      lede: 'Pick a day and a window — we confirm on WhatsApp.',
+      action: 'Send request on WhatsApp',
+    },
+    hotel: {
+      title: 'Reserve a stay',
+      lede: 'Choose the dates and the number of gliders — we confirm the stay on WhatsApp.',
+      action: 'Send stay request',
+    },
+    pantry: {
+      title: 'Order from the pantry',
+      lede: 'Pantry orders are built in the pantry, so nothing is charged and no slot is needed here.',
+      action: 'Send on WhatsApp',
+    },
+    enquiry: {
+      title: 'Ask the studio',
+      lede: 'Tell us what you need — we reply on WhatsApp.',
+      action: 'Send on WhatsApp',
+    },
+  }
 
   return (
     <div className="quickbook" role="dialog" aria-modal="true" aria-labelledby="qb-title">
@@ -140,8 +137,8 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
               <span className="eyebrow__dot" />
               Quick booking
             </p>
-            <h2 id="qb-title">Book a slot</h2>
-            <p>Pick a date and time — we confirm on WhatsApp.</p>
+            <h2 id="qb-title">{copy[kind].title}</h2>
+            <p>{copy[kind].lede}</p>
           </div>
           <button type="button" className="quickbook__close" onClick={onClose} aria-label="Close">
             ×
@@ -155,10 +152,6 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
               <input id="qb-name" value={form.name} onChange={update('name')} placeholder="Aisyah" autoComplete="name" required />
             </div>
             <div className="field">
-              <label htmlFor="qb-phone">WhatsApp number *</label>
-              <input id="qb-phone" type="tel" value={form.phone} onChange={update('phone')} placeholder="012 345 6789" autoComplete="tel" required />
-            </div>
-            <div className="field">
               <label htmlFor="qb-service">What do you need?</label>
               <select id="qb-service" value={form.service} onChange={update('service')}>
                 {serviceOptions.map((option) => (
@@ -166,25 +159,140 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
                 ))}
               </select>
             </div>
-            <div className="field">
-              <label htmlFor="qb-gliders">How many gliders?</label>
-              <input id="qb-gliders" type="number" min="1" max="12" value={form.gliders} onChange={update('gliders')} />
-            </div>
-            <div className="field">
-              <label htmlFor="qb-date">Preferred date</label>
-              <input id="qb-date" type="date" min={today} value={form.date} onChange={update('date')} />
-            </div>
-            <div className="field">
-              <label htmlFor="qb-time">Preferred time</label>
-              <select id="qb-time" value={form.time} onChange={update('time')}>
-                {timeSlots.map((slot) => (
-                  <option key={slot}>{slot}</option>
-                ))}
-              </select>
-            </div>
+
+            {(appointment || hotel) && (
+              <div className="field">
+                <label htmlFor="qb-gliders">{hotel ? 'How many gliders staying? *' : 'How many gliders?'}</label>
+                <input id="qb-gliders" type="number" min="1" max="12" value={form.gliders} onChange={update('gliders')} required={hotel} />
+              </div>
+            )}
+
+            {hotel && (
+              <>
+                <div className="field">
+                  <label htmlFor="qb-checkin">Check-in date *</label>
+                  <input
+                    id="qb-checkin"
+                    type="date"
+                    min={minDate}
+                    value={form.checkIn}
+                    onChange={update('checkIn')}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="qb-checkout">Check-out date *</label>
+                  <input
+                    id="qb-checkout"
+                    type="date"
+                    min={checkOutMin}
+                    value={form.checkOut}
+                    onChange={update('checkOut')}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="qb-time">Drop-off time</label>
+                  <select id="qb-time" value={form.time} onChange={update('time')}>
+                    {timeSlots.map((slot) => (
+                      <option key={slot.value} value={slot.value}>
+                        {slot.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="qb-food">Their food</label>
+                  <select id="qb-food" value={form.food} onChange={update('food')}>
+                    {foodOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field field--full">
+                  <div className="stay-summary" aria-live="polite">
+                    {nights > 0 ? (
+                      <>
+                        <span>Your stay</span>
+                        <strong>
+                          {nights} night{nights === 1 ? '' : 's'} · {form.gliders || '1'} glider
+                          {Number(form.gliders) === 1 ? '' : 's'}
+                        </strong>
+                        <em>Estimated RM {estimate} — confirmed on WhatsApp</em>
+                      </>
+                    ) : (
+                      <>
+                        <span>Your stay</span>
+                        <strong>Choose a check-in and check-out date</strong>
+                        <em>Two-night minimum. The estimate appears here once the dates are set.</em>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {appointment && (
+              <>
+                <div className="field">
+                  <label htmlFor="qb-date">Preferred date *</label>
+                  <input
+                    id="qb-date"
+                    type="date"
+                    min={minDate}
+                    value={form.date}
+                    onChange={update('date')}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="qb-time">Preferred time</label>
+                  <select id="qb-time" value={form.time} onChange={update('time')}>
+                    {timeSlots.map((slot) => (
+                      <option key={slot.value} value={slot.value}>
+                        {slot.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            )}
+
+            {kind === 'pantry' && (
+              <div className="field field--full">
+                <div className="stay-summary">
+                  <span>Pantry orders</span>
+                  <strong>Fine food is ordered from the pantry, not booked here.</strong>
+                  <em>
+                    Pick your tubs and packs, choose pickup or delivery, then send the finished order in
+                    one message.{' '}
+                    <Link to="/pantry" className="text-link" onClick={onClose}>
+                      Open the pantry <Arrow />
+                    </Link>
+                  </em>
+                </div>
+              </div>
+            )}
+
             <div className="field field--full">
-              <label htmlFor="qb-notes">Anything we should know?</label>
-              <textarea id="qb-notes" value={form.notes} onChange={update('notes')} placeholder="Their names, diet, travel dates…" rows={3} />
+              <label htmlFor="qb-notes">Remarks</label>
+              <textarea
+                id="qb-notes"
+                value={form.notes}
+                onChange={update('notes')}
+                placeholder={
+                  hotel
+                    ? 'Their names, cage size, medication, flight dates…'
+                    : kind === 'pantry'
+                      ? 'What you usually feed, tub size, supplements…'
+                      : kind === 'enquiry'
+                        ? 'What would you like to ask?'
+                        : 'Their names, age, diet, nervous around new people…'
+                }
+                rows={3}
+              />
             </div>
           </div>
 
@@ -192,7 +300,7 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
 
           <div className="quickbook__foot">
             <button type="submit" className="btn btn--amber">
-              Send on WhatsApp <Arrow />
+              {copy[kind].action} <Arrow />
             </button>
             <Link to="/book" className="text-link" onClick={onClose}>
               Full booking page <Arrow />
