@@ -36,7 +36,7 @@ const marqueeItems = [
 const stats = [
   { value: BRAND.followers, label: 'Glider parents following' },
   { value: '14+', label: 'Years keeping sugar gliders' },
-  { value: 'RM 15', label: 'Grooming, per glider' },
+  { value: 'RM 12', label: 'Nail cutting, per glider' },
   { value: '1', label: 'Family in the studio at a time' },
 ]
 

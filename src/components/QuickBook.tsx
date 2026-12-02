@@ -4,7 +4,8 @@ import { Arrow } from './ui'
 import { waLink } from '../data/content'
 
 const serviceOptions = [
-  'Nail trimming & grooming',
+  'Nail cutting (RM 12)',
+  'Full grooming (RM 20)',
   'Hotel & boarding',
   'Pantry order',
   'Trade / pet shop enquiry',

@@ -6,7 +6,8 @@ import { Arrow } from '../components/ui'
 import { BRAND, waLink } from '../data/content'
 
 const serviceOptions = [
-  'Nail trimming & grooming',
+  'Nail cutting (RM 12)',
+  'Full grooming (RM 20)',
   'Hotel & boarding',
   'Pantry order',
   'Trade / pet shop enquiry',
@@ -39,7 +40,10 @@ export default function Book() {
   const [params] = useSearchParams()
   const [form, setForm] = useState<FormState>(() => ({
     ...emptyForm,
-    service: params.get('service') === 'boarding' ? serviceOptions[1] : emptyForm.service,
+    service:
+      params.get('service') === 'boarding'
+        ? serviceOptions.find((option) => option === 'Hotel & boarding') ?? emptyForm.service
+        : emptyForm.service,
   }))
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)

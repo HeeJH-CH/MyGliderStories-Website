@@ -13,19 +13,19 @@ const press = [
     alt: 'Facebook recommendations for MyGliderStories from Xi Yue, Sann Gew and Wendy Gilders',
   },
   {
-    src: asset('/images/pantry-flatlay.jpg'),
-    label: 'Pantry · packed for pickup',
-    alt: 'A flatlay of glider food preparation: a scoop, a jar of calcium, a bowl of dried larvae, papaya and blueberries',
+    src: asset('/images/food-cubes.jpg'),
+    label: 'Main food · labelled and frozen',
+    alt: 'Orange main-food cubes in a clear tub with the mygliderstories label on the lid',
   },
   {
-    src: asset('/images/food-meatballs.jpg'),
-    label: 'Meatballs · boiled, then frozen',
-    alt: 'Chicken meatballs simmering in a pot of plain water',
+    src: asset('/images/food-prep.jpg'),
+    label: 'Main food · blended in small batches',
+    alt: 'Four tubs of freshly blended main food, poured and ready for the freezer',
   },
   {
-    src: asset('/images/nails-trim.jpg'),
-    label: 'Nail trim · studio service',
-    alt: 'A keeper trimming a sugar glider’s back paw with small clippers',
+    src: asset('/images/nails-hold.jpg'),
+    label: 'Nail trim · one paw at a time',
+    alt: 'A keeper trimming a sugar glider’s nails with a black clipper while it rests in a leopard-print pouch',
   },
 ]
 
@@ -207,7 +207,7 @@ export default function Story() {
                 not a <em>mock-up.</em>
               </>
             }
-            lede="Reviews, the food we actually pack, and the hotel room set for the night — the same pictures that go out on the page."
+            lede="                Reviews, the food we actually pack, and a trim in progress — the same pictures that go out on the page."
           />
           <div className="press-wall__grid">
             {press.map((item, index) => (

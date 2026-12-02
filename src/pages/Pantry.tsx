@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom'
 import { Arrow } from '../components/ui'
 import { Reveal } from '../components/Reveal'
 import { Sparkles } from '../components/Sparkles'
-import { BRAND, products, waLink } from '../data/content'
+import { BRAND, products, waLink, type Product, type ProductVariant } from '../data/content'
 
-type Line = { id: string; qty: number }
+type Line = { productId: string; variantId: string; qty: number }
+type Detailed = { product: Product; variant: ProductVariant; qty: number; key: string }
 
-const STORAGE_KEY = 'mgs-order-v1'
-const categories = ['All', 'Staple', 'Treats'] as const
+const STORAGE_KEY = 'mgs-order-v2'
+const categories = ['All', 'Main food', 'Meatballs'] as const
 
 function readLines(): Line[] {
   try {
@@ -16,7 +17,10 @@ function readLines(): Line[] {
     if (!raw) return []
     const parsed = JSON.parse(raw) as Line[]
     if (!Array.isArray(parsed)) return []
-    return parsed.filter((line) => products.some((product) => product.id === line.id) && line.qty > 0)
+    return parsed.filter((line) => {
+      const product = products.find((item) => item.id === line.productId)
+      return Boolean(product?.variants.some((variant) => variant.id === line.variantId)) && line.qty > 0
+    })
   } catch {
     return []
   }
@@ -24,6 +28,9 @@ function readLines(): Line[] {
 
 export default function Pantry() {
   const [lines, setLines] = useState<Line[]>(readLines)
+  const [picked, setPicked] = useState<Record<string, string>>(() =>
+    Object.fromEntries(products.map((product) => [product.id, product.variants[0].id])),
+  )
   const [category, setCategory] = useState<(typeof categories)[number]>('All')
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
@@ -45,41 +52,57 @@ export default function Pantry() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const filtered = category === 'All' ? products : products.filter((product) => product.category === category)
+  const filtered =
+    category === 'All' ? products : products.filter((product) => product.category === category)
   const count = lines.reduce((total, line) => total + line.qty, 0)
 
-  const detailed = useMemo(
+  const detailed = useMemo<Detailed[]>(
     () =>
-      lines
-        .map((line) => {
-          const product = products.find((item) => item.id === line.id)
-          return product ? { ...product, qty: line.qty } : null
-        })
-        .filter((item): item is (typeof products)[number] & { qty: number } => item !== null),
+      lines.flatMap((line) => {
+        const product = products.find((item) => item.id === line.productId)
+        const variant = product?.variants.find((item) => item.id === line.variantId)
+        if (!product || !variant) return []
+        return [{ product, variant, qty: line.qty, key: `${line.productId}:${line.variantId}` }]
+      }),
     [lines],
   )
 
-  const total = detailed.reduce((sum, item) => sum + item.price * item.qty, 0)
+  const total = detailed.reduce((sum, item) => sum + item.variant.price * item.qty, 0)
 
-  const add = (id: string) => {
+  const add = (productId: string, variantId: string) => {
     setLines((current) => {
-      const found = current.find((line) => line.id === id)
-      if (found) return current.map((line) => (line.id === id ? { ...line, qty: line.qty + 1 } : line))
-      return [...current, { id, qty: 1 }]
+      const found = current.find((line) => line.productId === productId && line.variantId === variantId)
+      if (found) {
+        return current.map((line) =>
+          line.productId === productId && line.variantId === variantId
+            ? { ...line, qty: line.qty + 1 }
+            : line,
+        )
+      }
+      return [...current, { productId, variantId, qty: 1 }]
     })
   }
 
-  const changeQty = (id: string, delta: number) => {
+  const changeQty = (productId: string, variantId: string, delta: number) => {
     setLines((current) =>
       current
-        .map((line) => (line.id === id ? { ...line, qty: Math.max(0, line.qty + delta) } : line))
+        .map((line) =>
+          line.productId === productId && line.variantId === variantId
+            ? { ...line, qty: Math.max(0, line.qty + delta) }
+            : line,
+        )
         .filter((line) => line.qty > 0),
     )
   }
 
   const orderMessage = useMemo(() => {
-    const items = detailed.map((item) => `• ${item.name} × ${item.qty} — RM ${item.price * item.qty}`).join('\n')
-    return `Hi MyGliderStories! I would like to order:\n\n${items}\n\nTotal: RM ${total}\n\nName:\nPickup or delivery:\nAnything else:${note ? `\n${note}` : ''}`
+    const items = detailed
+      .map(
+        (item) =>
+          `• ${item.product.name} (${item.variant.label}) × ${item.qty} — RM ${item.variant.price * item.qty}`,
+      )
+      .join('\n')
+    return `Hi MyGliderStories! I would like to order:\n\n${items}\n\nTotal: RM ${total}\n\nName:\nPickup or delivery:\nMeatball flavour (ORI / RED / PURPLE):${note ? `\n${note}` : ''}`
   }, [detailed, total, note])
 
   return (
@@ -98,15 +121,15 @@ export default function Pantry() {
             </h1>
           </Reveal>
           <Reveal as="p" className="page-hero__lede" delay={140}>
-            Two things, made properly: frozen main food in nutrient cubes, and chicken meatballs boiled in
-            plain water. Build an order here, send it on WhatsApp, pay on pickup.
+            Main food in two series — basic fruit and veg, or with chicken — plus chicken meatballs in three
+            flavours. Pick a size, build an order, send it on WhatsApp, pay on pickup.
           </Reveal>
           <Reveal className="page-hero__meta" delay={200}>
-            <span>Restocked weekly</span>
+            <span>From RM 8</span>
             <span>·</span>
-            <span>Pickup at the studio</span>
+            <span>Made weekly in small batches</span>
             <span>·</span>
-            <span>Delivery on request</span>
+            <span>Pickup or delivery</span>
           </Reveal>
         </div>
         <div className="page-hero__orb page-hero__orb--3" aria-hidden="true" />
@@ -138,28 +161,51 @@ export default function Pantry() {
           </div>
 
           <div className="shop-grid">
-            {filtered.map((product, index) => (
-              <Reveal key={product.id} delay={(index % 3) * 70} className="shop-card">
-                <div className="shop-card__media">
-                  <img src={product.image} alt={product.name} loading="lazy" />
-                  {product.badge && <span className="badge">{product.badge}</span>}
-                  <span className="shop-card__cat">{product.category}</span>
-                </div>
-                <div className="shop-card__body">
-                  <div className="shop-card__title">
-                    <h3>{product.name}</h3>
-                    <span>{product.size}</span>
+            {filtered.map((product, index) => {
+              const selected =
+                product.variants.find((variant) => variant.id === picked[product.id]) ?? product.variants[0]
+              return (
+                <Reveal key={product.id} delay={(index % 3) * 70} className="shop-card">
+                  <div className="shop-card__media">
+                    <img src={product.image} alt={product.imageAlt} loading="lazy" />
+                    {product.badge && <span className="badge">{product.badge}</span>}
+                    <span className="shop-card__cat">{product.category}</span>
                   </div>
-                  <p>{product.blurb}</p>
-                  <div className="shop-card__foot">
-                    <strong>RM {product.price}</strong>
-                    <button type="button" className="add-btn" onClick={() => add(product.id)}>
-                      Add <span aria-hidden="true">+</span>
-                    </button>
+                  <div className="shop-card__body">
+                    <div className="shop-card__title">
+                      <h3>{product.name}</h3>
+                      <span>{selected.detail}</span>
+                    </div>
+                    <p>{product.blurb}</p>
+                    <div className="shop-card__variants" role="group" aria-label={`${product.name} size`}>
+                      {product.variants.map((variant) => (
+                        <button
+                          key={variant.id}
+                          type="button"
+                          className={`variant ${variant.id === selected.id ? 'is-active' : ''}`}
+                          aria-pressed={variant.id === selected.id}
+                          onClick={() => setPicked((current) => ({ ...current, [product.id]: variant.id }))}
+                        >
+                          {variant.label}
+                          <span>RM {variant.price}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {product.note && <p className="shop-card__note">{product.note}</p>}
+                    <div className="shop-card__foot">
+                      <strong>RM {selected.price}</strong>
+                      <button
+                        type="button"
+                        className="add-btn"
+                        onClick={() => add(product.id, selected.id)}
+                      >
+                        Add <span aria-hidden="true">+</span>
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </Reveal>
-            ))}
+                </Reveal>
+              )
+            })}
           </div>
 
           <div className="pantry-notes">
@@ -175,9 +221,10 @@ export default function Pantry() {
             </div>
             <div>
               <span className="pantry-notes__icon" aria-hidden="true">✦</span>
-              <h3>Not sure what they need?</h3>
+              <h3>Made to their taste</h3>
               <p>
-                Send a photo of your current food and we will suggest a simple switch — no hard sell.
+                Calcium, multivitamin or Ensure can be mixed into the batch, and extra fruit or veg is
+                RM 5. Tell us what they leave behind and we will adjust.
               </p>
             </div>
           </div>
@@ -227,24 +274,32 @@ export default function Pantry() {
           <>
             <div className="drawer__items">
               {detailed.map((item) => (
-                <div className="drawer__item" key={item.id}>
-                  <img src={item.image} alt="" />
+                <div className="drawer__item" key={item.key}>
+                  <img src={item.product.image} alt="" />
                   <div className="drawer__item-main">
-                    <strong>{item.name}</strong>
+                    <strong>{item.product.name}</strong>
                     <span>
-                      RM {item.price} · {item.size}
+                      {item.variant.label} · RM {item.variant.price}
                     </span>
                     <div className="qty">
-                      <button type="button" onClick={() => changeQty(item.id, -1)} aria-label={`Remove one ${item.name}`}>
+                      <button
+                        type="button"
+                        onClick={() => changeQty(item.product.id, item.variant.id, -1)}
+                        aria-label={`Remove one ${item.product.name}`}
+                      >
                         −
                       </button>
                       <span>{item.qty}</span>
-                      <button type="button" onClick={() => changeQty(item.id, 1)} aria-label={`Add one ${item.name}`}>
+                      <button
+                        type="button"
+                        onClick={() => changeQty(item.product.id, item.variant.id, 1)}
+                        aria-label={`Add one ${item.product.name}`}
+                      >
                         +
                       </button>
                     </div>
                   </div>
-                  <strong className="drawer__item-total">RM {item.price * item.qty}</strong>
+                  <strong className="drawer__item-total">RM {item.variant.price * item.qty}</strong>
                 </div>
               ))}
             </div>
@@ -254,7 +309,7 @@ export default function Pantry() {
               <textarea
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
-                placeholder="Glider names, pickup day, delivery area…"
+                placeholder="Meatball flavour, glider names, pickup day, delivery area…"
                 rows={3}
               />
             </label>

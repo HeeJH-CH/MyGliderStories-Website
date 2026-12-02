@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { Reveal } from '../components/Reveal'
 import { Sparkles } from '../components/Sparkles'
 import { Arrow, FaqList, SectionHead } from '../components/ui'
-import { BRAND, faqs, services, waLink } from '../data/content'
+import { BRAND, careMenu, faqs, foodMenu, meatballMenu, services, waLink } from '../data/content'
 import { asset } from '../lib/asset'
 
 const aftercare = [
@@ -37,8 +37,8 @@ export default function Services() {
             </h1>
           </Reveal>
           <Reveal as="p" className="page-hero__lede" delay={140}>
-            Three services, one appointment at a time. Everything below happens in a dim, quiet room — and
-            every visit ends with a note you can keep.
+            Nail cutting from RM 12, main food from RM 10 and hotel nights from RM 15. Everything below
+            happens in a dim, quiet room — and every visit ends with a note you can keep.
           </Reveal>
           <Reveal className="page-hero__meta" delay={200}>
             <span>Appointment only</span>
@@ -106,6 +106,85 @@ export default function Services() {
         </section>
       ))}
 
+      <section id="menu" className="section menu-section">
+        <div className="shell">
+          <SectionHead
+            eyebrow="Full menu · Current rates"
+            title={
+              <>
+                The whole menu,
+                <br />
+                <em>openly.</em>
+              </>
+            }
+            lede="Small or large, basic or with chicken, plus the extras you can mix into the batch. Prices are per tub; nothing is added at checkout."
+          />
+          <div className="menu-grid">
+            {foodMenu.map((group, index) => (
+              <Reveal className="menu-card" key={group.id} delay={index * 70}>
+                <header className="menu-card__head">
+                  <h3>{group.title}</h3>
+                  <span>{group.note}</span>
+                </header>
+                <div className="menu-card__columns">
+                  <span>{group.columns[0]}</span>
+                  <span>{group.columns[1]}</span>
+                </div>
+                <ul className="menu-card__rows">
+                  {group.rows.map((row) => (
+                    <li key={row.label}>
+                      <span>{row.label}</span>
+                      <em>{row.small}</em>
+                      <strong>{row.large}</strong>
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            ))}
+            <Reveal className="menu-card" delay={140}>
+              <header className="menu-card__head">
+                <h3>Snacks · meatball</h3>
+                <span>Chicken, boiled then frozen</span>
+              </header>
+              <div className="menu-card__columns">
+                <span>50 g</span>
+                <span>100 g</span>
+              </div>
+              <ul className="menu-card__rows">
+                {meatballMenu.map((row) => (
+                  <li key={row.flavour}>
+                    <span>
+                      {row.flavour} <i>{row.detail}</i>
+                    </span>
+                    <em>{row.small}</em>
+                    <strong>{row.large}</strong>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
+          <p className="menu-note">
+            Customise menu: every extra fruit or veg + RM 5. Calcium, multivitamin and Ensure are mixed into
+            your batch — we do not sell them as separate powders.
+          </p>
+
+          <div className="care-menu">
+            {careMenu.map((item) => (
+              <div className="care-menu__row" key={item.label}>
+                <div>
+                  <h4>{item.label}</h4>
+                  <p>{item.detail}</p>
+                </div>
+                <div className="care-menu__price">
+                  <strong>{item.price}</strong>
+                  <span>{item.unit}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="section aftercare">
         <div className="shell">
           <SectionHead
@@ -146,14 +225,14 @@ export default function Services() {
             <p className="trade-detail__lede">
               We work with independent pet shops, breeders and groomers who want a reliable glider range
               without tying up cash in stock that expires. Order small, restock often, and send your
-              customers to us for grooming when they need it.
+              customers to us for nail cutting when they need it.
             </p>
             <div className="trade-detail__cols">
               <div>
                 <h3>What we supply</h3>
                 <ul>
-                  <li>Frozen main food &amp; meatball packs</li>
-                  <li>Chicken meatball packs</li>
+                  <li>Frozen main food — basic &amp; chicken series</li>
+                  <li>Chicken meatballs — ORI, RED, PURPLE</li>
                   <li>Counter displays &amp; portion cards</li>
                 </ul>
               </div>
@@ -178,7 +257,7 @@ export default function Services() {
             </a>
           </div>
           <Reveal className="trade-detail__media" variant="scale">
-            <img src={asset('/images/pantry-flatlay.jpg')} alt="A flatlay of glider food preparation: a scoop, a jar of calcium, a bowl of dried larvae, papaya and blueberries" loading="lazy" />
+            <img src={asset('/images/food-prep.jpg')} alt="Four tubs of freshly blended main food, poured and ready for the freezer" loading="lazy" />
             <div className="trade-detail__badge">
               <strong>No minimum order</strong>
               <span>Restock reminders included</span>

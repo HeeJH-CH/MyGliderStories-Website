@@ -6,9 +6,30 @@ import { boardingChecklist, boardingPerks, faqs, waLink } from '../data/content'
 import { asset } from '../lib/asset'
 
 const rates = [
-  { label: 'Sugar glider', detail: 'Private enclosure, nightly care, photo update', price: 'RM 18', unit: 'per night' },
-  { label: 'Second glider', detail: 'Same enclosure, paired companions only', price: 'RM 12', unit: 'per night' },
-  { label: 'Bird boarding', detail: 'Separate bird room, own lighting schedule', price: 'RM 12', unit: 'per bird / night' },
+  {
+    label: 'Sugar glider · food provided',
+    detail: 'Private enclosure, two meals a day, evening photo or video',
+    price: 'RM 18',
+    unit: 'per glider / night',
+  },
+  {
+    label: 'Sugar glider · you bring their food',
+    detail: 'Same stay, their usual food and supplements',
+    price: 'RM 15',
+    unit: 'per glider / night',
+  },
+  {
+    label: 'Special care',
+    detail: 'Pregnancy, medication or a special diet',
+    price: 'Quoted',
+    unit: 'after we chat',
+  },
+  {
+    label: 'Bird boarding',
+    detail: 'Separate bird room, own lighting schedule',
+    price: 'Ask',
+    unit: 'quoted on request',
+  },
 ]
 
 const hotelFaqs = faqs.filter((faq) => ['Do you board birds too?', 'Do I need to bring my cage?', 'How do I pay?', 'Do I need an appointment?'].includes(faq.q))
@@ -154,7 +175,7 @@ export default function Boarding() {
                 <em>no surprises.</em>
               </>
             }
-            lede="Rates are per night with a two-night minimum. Food is included when you use our pantry; special diets are quoted after we chat."
+            lede="Rates are per night with a two-night minimum. Food is included at RM 18; bring their own food and the night is RM 15. Two meals a day, air conditioning and a video update are always included."
           />
           <div className="rate-table">
             {rates.map((rate, index) => (

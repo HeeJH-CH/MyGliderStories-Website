@@ -37,54 +37,54 @@ export const services: Service[] = [
     name: 'Nail cutting',
     tagline: 'Tiny nails, gentle hands',
     description:
-      'Gliders grow sharp little nails that snag on fleece and scratch skin. We trim and check every paw in a calm, low-light setup — no sedation, no scruffing, no rush.',
-    price: 'RM 15',
+      'Gliders grow sharp little nails that snag on fleece and scratch skin. We trim and check every paw in a calm, low-light setup — no sedation, no scruffing, no rush. Prefer the full tidy-up? Nails, ear cleaning and a body wipe are RM 20.',
+    price: 'RM 12',
     unit: 'per glider',
-    duration: '15 – 20 min',
+    duration: '10 – 15 min',
     includes: [
       'Nail trim on every paw',
       'Paw, skin and fur check',
-      'Weight log kept for every visit',
+      'Full grooming — nails, ears, body wipe — RM 20',
       'A written care note after the session',
     ],
     image: asset('/images/nails-trim.jpg'),
     imageAlt:
-      'A keeper holding a glider’s back paw steady with small clippers while it lies in its fleece pouch',
+      'A keeper holding a sugar glider steady while trimming the nails on its front paw with small clippers',
     tone: 'rose',
   },
   {
     id: 'main-food',
     name: 'Frozen main food',
-    tagline: 'Fruit, vegetable and chicken',
+    tagline: 'Fruit, veg and chicken, balanced',
     description:
-      'The everyday food we feed our own seven gliders: fruit, vegetable and chicken blended, set into a tray and frozen. Thaw one cube per glider at dusk — balanced and portioned, nothing artificial.',
-    price: 'RM 32',
-    unit: 'per 500 g tub',
+      'The everyday food we feed our own seven gliders: fruit and vegetable blended to their calcium-to-phosphorus ratio, set into cubes and frozen. Choose the basic series or add chicken, and we can mix in calcium, multivitamin or Ensure at the same time. Thaw one cube per glider at dusk.',
+    price: 'RM 10',
+    unit: 'small tub · RM 18 large',
     duration: 'Frozen, ready today',
     includes: [
-      '24 nutrient cubes per tub',
-      'Fruit, vegetable and chicken, blended smooth',
-      'Calcium and phosphorus already balanced',
+      'Basic series (fruit + veg): RM 10 small / RM 18 large',
+      'Chicken series (fruit + veg + chicken): RM 25 / RM 38',
+      'Calcium, multivitamin or Ensure mixed in on request',
       'Free portion guide with every first order',
     ],
     image: asset('/images/food-cubes.jpg'),
     imageAlt:
-      'Orange nutrient cubes frozen in the studio’s pink portion tray, ready for the freezer',
+      'Orange main-food cubes filling a clear tub, with the studio’s red and white mygliderstories label on the lid',
     tone: 'amber',
   },
   {
     id: 'meatballs',
     name: 'Chicken meatballs',
-    tagline: 'Boiled in plain water',
+    tagline: 'Three flavours, boiled in plain water',
     description:
-      'Chicken mince rolled by hand and boiled in plain water, then frozen. The review favourite for fussy eaters — serve one or two alongside their cubes at dusk.',
-    price: 'RM 24',
-    unit: 'per 150 g pack',
+      'Chicken mince rolled by hand and boiled in plain water, then frozen. ORI is a mix of vegetables, RED is beetroot, PURPLE is purple cabbage. The review favourite for fussy eaters — serve one or two alongside their cubes at dusk.',
+    price: 'RM 8',
+    unit: '50 g · RM 13 for 100 g',
     duration: 'Frozen, ready today',
     includes: [
       'Hand-rolled chicken mince, nothing added',
-      'Boiled in plain water, then frozen',
-      'One or two per glider alongside their cubes',
+      'ORI, RED (beetroot) or PURPLE (purple cabbage)',
+      '50 g RM 8 · 100 g RM 13',
       'Local pickup or delivery on request',
     ],
     image: asset('/images/food-meatballs.jpg'),
@@ -96,15 +96,15 @@ export const services: Service[] = [
     name: 'Hotel & boarding',
     tagline: 'A soft landing while you travel',
     description:
-      'A quiet, air-conditioned room with nightly playtime, fresh food and a photo update every evening. They stay in their own cage with their own pouch, so the routine — and the smell of home — stays intact.',
+      'A quiet, air-conditioned room with two meals a day, nightly playtime and a photo update every evening. They stay in their own cage with their own pouch, so the routine — and the smell of home — stays intact. RM 15 a night if you bring their food.',
     price: 'RM 18',
     unit: 'per glider / night',
     duration: '2-night minimum',
     includes: [
-      'Their own cage in a private room, checked twice daily',
-      'Fresh food served at their active hours',
-      'Nightly photo and video update on WhatsApp',
-      'Medication and feeding routines followed',
+      'Their own cage in a private, air-conditioned room',
+      'Two meals a day, served at their active hours',
+      'Video and picture updates every evening',
+      'RM 15 a night if you provide their food',
     ],
     image: asset('/images/glider-pouch.jpg'),
     imageAlt: 'A sugar glider curled in its yellow fleece pouch inside its own cage',
@@ -112,38 +112,119 @@ export const services: Service[] = [
   },
 ]
 
+export type MenuRow = { label: string; small: string; large: string; hint?: string }
+
+export type MenuGroup = {
+  id: string
+  title: string
+  note: string
+  columns: [string, string]
+  rows: MenuRow[]
+}
+
+export const foodMenu: MenuGroup[] = [
+  {
+    id: 'basic',
+    title: 'Basic series',
+    note: 'Fruits + veg',
+    columns: ['Small', 'Large'],
+    rows: [
+      { label: 'Basic only', small: 'RM 10', large: 'RM 18' },
+      { label: 'Basic + calcium', small: 'RM 15', large: 'RM 28' },
+      { label: 'Basic + multivitamin', small: 'RM 15', large: 'RM 28' },
+      { label: 'Basic + Ensure', small: 'RM 15', large: 'RM 28' },
+    ],
+  },
+  {
+    id: 'chicken',
+    title: 'Chicken series',
+    note: 'Fruits + veg + chicken',
+    columns: ['Small', 'Large'],
+    rows: [
+      { label: 'Chicken only', small: 'RM 25', large: 'RM 38' },
+      { label: 'Chicken + calcium', small: 'RM 30', large: 'RM 48' },
+      { label: 'Chicken + multivitamin', small: 'RM 30', large: 'RM 48' },
+      { label: 'Chicken + Ensure', small: 'RM 30', large: 'RM 48' },
+    ],
+  },
+]
+
+export const meatballMenu = [
+  { flavour: 'ORI', detail: 'Mix of veg', small: 'RM 8', large: 'RM 13' },
+  { flavour: 'RED', detail: 'Beetroot', small: 'RM 8', large: 'RM 13' },
+  { flavour: 'PURPLE', detail: 'Purple cabbage', small: 'RM 8', large: 'RM 13' },
+]
+
+export const careMenu = [
+  { label: 'Nail cutting', detail: 'Every paw, filed after', price: 'RM 12', unit: 'per glider' },
+  { label: 'Full grooming', detail: 'Nails + ear cleaning + body wipe', price: 'RM 20', unit: 'per glider' },
+  { label: 'Pet hotel · food provided', detail: '2 meals a day, air-conditioned, daily updates', price: 'RM 18', unit: 'per glider / day' },
+  { label: 'Pet hotel · you bring their food', detail: 'Same stay, their usual food and supplements', price: 'RM 15', unit: 'per glider / day' },
+  { label: 'Special care', detail: 'Pregnancy, medication or a special diet', price: 'Quoted', unit: 'after we chat' },
+]
+
+export type ProductVariant = {
+  id: string
+  label: string
+  detail: string
+  price: number
+}
+
 export type Product = {
   id: string
   name: string
-  category: 'Staple' | 'Treats'
-  price: number
-  size: string
+  category: 'Main food' | 'Meatballs'
   blurb: string
+  note?: string
   image: string
+  imageAlt: string
   badge?: string
+  variants: ProductVariant[]
 }
 
 export const products: Product[] = [
   {
-    id: 'main-food-cubes',
-    name: 'Frozen Main Food',
-    category: 'Staple',
-    price: 32,
-    size: '500 g tub · 24 cubes',
+    id: 'main-food-basic',
+    name: 'Frozen Main Food · Basic',
+    category: 'Main food',
     blurb:
-      'Our everyday staple: fruit, vegetable and chicken blended, set into cubes and frozen. Thaw one cube per glider at dusk — balanced and portioned, nothing artificial.',
+      'Fruit and vegetable blended to the calcium-to-phosphorus ratio a glider needs, set into cubes and frozen in small batches. Ask for calcium, multivitamin or Ensure to be mixed in.',
+    note: 'With calcium, multivitamin or Ensure: RM 15 small / RM 28 large.',
     image: asset('/images/food-cubes.jpg'),
+    imageAlt: 'Orange main-food cubes packed into a clear tub with the mygliderstories label on the lid',
     badge: 'Best seller',
+    variants: [
+      { id: 'small', label: 'Small', detail: 'Basic only', price: 10 },
+      { id: 'large', label: 'Large', detail: 'Basic only', price: 18 },
+    ],
+  },
+  {
+    id: 'main-food-chicken',
+    name: 'Frozen Main Food · Chicken',
+    category: 'Main food',
+    blurb:
+      'The same fruit and vegetable base with chicken blended in, for gliders who need a little more. Cubed, labelled and frozen the day it is made.',
+    note: 'With calcium, multivitamin or Ensure: RM 30 small / RM 48 large.',
+    image: asset('/images/food-prep.jpg'),
+    imageAlt: 'Four tubs of freshly blended main food, poured and ready for the freezer',
+    variants: [
+      { id: 'small', label: 'Small', detail: 'Fruit + veg + chicken', price: 25 },
+      { id: 'large', label: 'Large', detail: 'Fruit + veg + chicken', price: 38 },
+    ],
   },
   {
     id: 'chicken-meatballs',
     name: 'Chicken Meatballs',
-    category: 'Treats',
-    price: 24,
-    size: '150 g pack · frozen',
+    category: 'Meatballs',
     blurb:
-      'Chicken mince rolled by hand, boiled in plain water, then frozen. The review favourite for fussy eaters — serve one or two alongside their cubes.',
+      'Chicken mince rolled by hand, boiled in plain water, then frozen. Three flavours: ORI (mix of veg), RED (beetroot) and PURPLE (purple cabbage). Tell us which one in your order note.',
+    note: 'One or two meatballs alongside their cubes at dusk.',
     image: asset('/images/food-meatballs.jpg'),
+    imageAlt: 'Chicken meatballs in a pot of plain water, freshly boiled before freezing',
+    variants: [
+      { id: '50g', label: '50 g', detail: 'Trial pack', price: 8 },
+      { id: '100g', label: '100 g', detail: 'Regular pack', price: 13 },
+    ],
   },
 ]
 
@@ -153,12 +234,12 @@ export const boardingPerks = [
     body: 'Each family gets a separate enclosure in a quiet, air-conditioned room away from the grooming table.',
   },
   {
-    title: 'Night-shift care',
-    body: 'Food goes in when they actually wake up. We check in again before we close, every night.',
+    title: 'Two meals a day',
+    body: 'Food goes in when they actually wake up, and again before we close — never one big morning bowl.',
   },
   {
     title: 'Daily proof of life',
-    body: 'One photo or short clip on WhatsApp each evening — eating, playing or curled in a pouch.',
+    body: 'A photo or short video on WhatsApp each evening — eating, playing or curled in a pouch.',
   },
   {
     title: 'Their routine, kept',
@@ -218,8 +299,16 @@ export const faqs = [
     a: 'Yes — the studio is appointment-only so the room stays quiet for the gliders. Message us on WhatsApp and we will confirm a slot, usually within a few hours during opening hours.',
   },
   {
+    q: 'How much is a nail trim?',
+    a: 'RM 12 per glider for nail cutting. Full grooming — nail cutting, ear cleaning and a body wipe — is RM 20 per glider. Hotel stays are RM 18 a night with food provided, or RM 15 if you bring their food.',
+  },
+  {
     q: 'How often should nails be trimmed?',
     a: 'Most gliders need it every 3 to 4 weeks. If you notice nails catching on fleece, scratching skin or curling, it is time. We will note the date of your last trim so the next one is easy to plan.',
+  },
+  {
+    q: 'Can I choose what goes into the food?',
+    a: 'Yes. Start from the basic series (fruit and veg) or the chicken series, pick small or large, and tell us if you want calcium, multivitamin or Ensure mixed into the batch. Extra fruit or veg can be added for RM 5 — we mix it in, we do not sell the powders separately.',
   },
   {
     q: 'Do you board birds too?',
@@ -231,7 +320,7 @@ export const faqs = [
   },
   {
     q: 'Do you sell gliders?',
-    a: 'No. We are a care studio, not a breeder. We focus on nail cutting, food and boarding, and we are happy to help you care for the glider you already have.',
+    a: 'No. We are a care studio, not a breeder. We focus on nail cutting, grooming, food and boarding, and we are happy to help you care for the glider you already have.',
   },
   {
     q: 'What if my glider is unwell?',
@@ -242,7 +331,7 @@ export const faqs = [
     a: 'Cash, DuitNow transfer or QR at the studio. For food orders, payment is confirmed on WhatsApp before pickup or delivery.',
   },
   {
-    q: 'Can you host nail-cutting days for my shop?',
+    q: 'Can you host a nail-cutting day for my shop?',
     a: 'Yes — we run nail-cutting days and supply our frozen food at trade rates to pet shops and breeders. Message us with your location and expected number of gliders.',
   },
 ]
