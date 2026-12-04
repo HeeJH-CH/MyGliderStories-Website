@@ -3265,3 +3265,90 @@ em {
   transform: translateY(-6px);
   box-shadow: 0 40px 70px -44px rgba(74, 24, 44, 0.42);
 }
+
+/* Language switch */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.lang-switch button {
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: var(--muted);
+  transition: color 0.25s, background 0.25s;
+}
+
+.lang-switch button:hover {
+  color: var(--ink);
+}
+
+.lang-switch button.is-active {
+  background: var(--accent);
+  color: #fff6f2;
+  box-shadow: 0 6px 14px -9px rgba(168, 60, 95, 0.7);
+}
+
+.lang-switch button.is-active:hover {
+  color: #fff6f2;
+}
+
+.lang-switch--full {
+  background: transparent;
+}
+
+.lang-switch--full button {
+  padding: 8px 14px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.mobile-menu__foot .lang-switch {
+  align-self: flex-start;
+  margin-bottom: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+@media (max-width: 1080px) {
+  .header__lang {
+    display: none;
+  }
+}
+
+/* Chinese typography: CJK faces, looser tracking */
+html[data-lang='zh'] body {
+  font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+}
+
+html[data-lang='zh'] :is(h1, h2, h3, h4, blockquote, .hero__title, .section-head__title) {
+  font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Serif SC', serif;
+}
+
+html[data-lang='zh'] :is(.eyebrow, .nav-link, .btn, .chip, .badge, .footer h4, .footer__bottom, .footer__col a) {
+  letter-spacing: 0.04em;
+}
+
+.footer__lang {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 34px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.footer__lang .lang-switch {
+  background: transparent;
+}

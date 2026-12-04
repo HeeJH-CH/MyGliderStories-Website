@@ -1,16 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { BRAND, waLink } from '../data/content'
+import { useLang } from '../lib/i18n'
 import { useScrollProgress } from '../lib/hooks'
+import { LangSwitch } from './LangSwitch'
 import { Logo } from './Logo'
 import { QuickBook } from './QuickBook'
-
-const links = [
-  { to: '/services', label: 'Care' },
-  { to: '/boarding', label: 'Hotel' },
-  { to: '/pantry', label: 'Pantry' },
-  { to: '/story', label: 'Our story' },
-]
 
 function ScrollProgress() {
   const progress = useScrollProgress()
@@ -22,9 +17,17 @@ function ScrollProgress() {
 }
 
 function Header({ onBook }: { onBook: () => void }) {
+  const { t } = useLang()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const location = useLocation()
+
+  const links = [
+    { to: '/services', label: t.nav.care },
+    { to: '/boarding', label: t.nav.hotel },
+    { to: '/pantry', label: t.nav.pantry },
+    { to: '/story', label: t.nav.story },
+  ]
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -67,16 +70,19 @@ function Header({ onBook }: { onBook: () => void }) {
               rel="noreferrer"
             >
               <WhatsAppIcon />
-              <span>WhatsApp</span>
+              <span>{t.common.whatsapp}</span>
             </a>
+            <div className="header__lang">
+              <LangSwitch />
+            </div>
             <button type="button" className="btn btn--small btn--amber" onClick={onBook}>
-              Book a slot
+              {t.common.bookSlot}
             </button>
             <button
               className="menu-toggle"
               type="button"
               aria-expanded={open}
-              aria-label={open ? 'Close menu' : 'Open menu'}
+              aria-label={open ? t.common.closeMenu : t.common.openMenu}
               onClick={() => setOpen((value) => !value)}
             >
               <span />
@@ -88,24 +94,27 @@ function Header({ onBook }: { onBook: () => void }) {
 
       <div className={`mobile-menu ${open ? 'is-open' : ''}`} aria-hidden={!open}>
         <nav aria-label="Mobile">
-          {[{ to: '/', label: 'Home' }, ...links, { to: '/book', label: 'Book' }].map((link, index) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className="mobile-menu__link"
-              style={{ transitionDelay: `${80 + index * 45}ms` }}
-              onClick={() => setOpen(false)}
-            >
-              <span>{link.label}</span>
-              <em>0{index + 1}</em>
-            </NavLink>
-          ))}
+          {[{ to: '/', label: t.nav.home }, ...links, { to: '/book', label: t.nav.book }].map(
+            (link, index) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className="mobile-menu__link"
+                style={{ transitionDelay: `${80 + index * 45}ms` }}
+                onClick={() => setOpen(false)}
+              >
+                <span>{link.label}</span>
+                <em>0{index + 1}</em>
+              </NavLink>
+            ),
+          )}
         </nav>
         <div className="mobile-menu__foot">
+          <LangSwitch variant="full" />
           <a href={waLink('Hi MyGliderStories! I would like to book an appointment.')} target="_blank" rel="noreferrer">
             WhatsApp {BRAND.whatsappDisplay}
           </a>
-          <span>{BRAND.hours}</span>
+          <span>{t.common.appointmentOnly}</span>
           <a href={BRAND.instagram} target="_blank" rel="noreferrer">
             {BRAND.instagramHandle}
           </a>
@@ -124,61 +133,64 @@ export function WhatsAppIcon() {
 }
 
 function Footer() {
+  const { t, say } = useLang()
+
   return (
     <footer className="footer">
       <div className="shell">
         <div className="footer__top">
           <div className="footer__brand">
             <Logo />
-            <p>
-              A small care studio for sugar gliders — grooming, food and a quiet place to stay while you
-              travel. Appointment-only, run by people who keep gliders themselves.
-            </p>
+            <p>{t.footer.blurb}</p>
             <div className="footer__social">
               <a href={BRAND.instagram} target="_blank" rel="noreferrer">
                 Instagram
               </a>
               <a href={waLink('Hi MyGliderStories! I have a question.')} target="_blank" rel="noreferrer">
-                WhatsApp
+                {t.common.whatsapp}
               </a>
             </div>
           </div>
 
           <div className="footer__col">
-            <h4>Care</h4>
-            <Link to="/services">Nail trimming</Link>
-            <Link to="/boarding">Hotel &amp; boarding</Link>
-            <Link to="/pantry">Food &amp; snacks</Link>
-            <Link to="/services#trade">Trade &amp; pet shops</Link>
+            <h4>{t.footer.care}</h4>
+            <Link to="/services">{t.footer.nailTrimming}</Link>
+            <Link to="/boarding">{t.footer.hotelBoarding}</Link>
+            <Link to="/pantry">{t.footer.foodSnacks}</Link>
+            <Link to="/services#trade">{t.footer.trade}</Link>
           </div>
 
           <div className="footer__col">
-            <h4>Studio</h4>
-            <Link to="/story">Our story</Link>
-            <Link to="/book">Book an appointment</Link>
-            <Link to="/services#faq">Questions</Link>
+            <h4>{t.footer.studio}</h4>
+            <Link to="/story">{t.footer.ourStory}</Link>
+            <Link to="/book">{t.footer.book}</Link>
+            <Link to="/services#faq">{t.footer.questions}</Link>
             <a href={BRAND.instagram} target="_blank" rel="noreferrer">
-              {BRAND.followers} on Instagram
+              {BRAND.followers} {t.footer.followers}
             </a>
           </div>
 
           <div className="footer__col">
-            <h4>Visit</h4>
+            <h4>{t.footer.visit}</h4>
             <p>{BRAND.address}</p>
-            <p>{BRAND.hours}</p>
+            <p>{say(BRAND.hours)}</p>
             <a href={`tel:+${BRAND.whatsapp}`}>{BRAND.whatsappDisplay}</a>
             <a href={BRAND.mapsUrl} target="_blank" rel="noreferrer">
-              Open in Google Maps
+              {t.common.openMaps}
             </a>
           </div>
+        </div>
+
+        <div className="footer__lang">
+          <span>{t.langLabel}</span>
+          <LangSwitch />
         </div>
 
         <div className="footer__bottom">
           <span>© {new Date().getFullYear()} MyGliderStories</span>
-          <span>Small paws. Big stories.</span>
-          <span>Made for glider parents in Malaysia.</span>
+          <span>{t.footer.rights}</span>
+          <span>{t.footer.madeFor}</span>
         </div>
-
       </div>
       <div className="footer__wordmark" aria-hidden="true">
         GliderStories
@@ -188,6 +200,7 @@ function Footer() {
 }
 
 function FloatingWhatsApp() {
+  const { t } = useLang()
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -203,15 +216,16 @@ function FloatingWhatsApp() {
       href={waLink('Hi MyGliderStories! I would like to make an appointment.')}
       target="_blank"
       rel="noreferrer"
-      aria-label="Chat on WhatsApp"
+      aria-label={t.common.chatWithUs}
     >
       <WhatsAppIcon />
-      <span className="float-wa__label">Chat with us</span>
+      <span className="float-wa__label">{t.common.chatWithUs}</span>
     </a>
   )
 }
 
 export function Layout() {
+  const { t } = useLang()
   const location = useLocation()
   const [bookingOpen, setBookingOpen] = useState(false)
 
@@ -247,7 +261,7 @@ export function Layout() {
           main.scrollIntoView({ block: 'start' })
         }}
       >
-        Skip to content
+        {t.common.skip}
       </a>
       <Header onBook={() => setBookingOpen(true)} />
       <main id="main" key={location.pathname} className="page" tabIndex={-1}>

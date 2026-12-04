@@ -1,31 +1,34 @@
 import { Link } from 'react-router-dom'
 import { Sparkles } from '../components/Sparkles'
 import { Arrow } from '../components/ui'
+import { useLang } from '../lib/i18n'
 
 export default function NotFound() {
+  const { t } = useLang()
+
   return (
     <section className="not-found">
       <Sparkles count={6} />
       <div className="shell">
         <p className="eyebrow">
           <span className="eyebrow__dot" />
-          404 · Off the branch
+          {t.notFound.eyebrow}
         </p>
         <h1>
-          This page
+          {t.notFound.line1}
           <br />
-          glided <em>away.</em>
+          {t.notFound.line2} <em>{t.notFound.line3}</em>
         </h1>
-        <p>The page you were looking for is not here — but the studio is.</p>
+        <p>{t.notFound.body}</p>
         <div className="not-found__links">
-          <Link to="/services">Care &amp; rates</Link>
-          <Link to="/boarding">Hotel &amp; boarding</Link>
-          <Link to="/pantry">Pantry</Link>
-          <Link to="/story">Our story</Link>
-          <Link to="/book">Book a visit</Link>
+          <Link to="/services">{t.nav.care}</Link>
+          <Link to="/boarding">{t.nav.hotel}</Link>
+          <Link to="/pantry">{t.nav.pantry}</Link>
+          <Link to="/story">{t.nav.story}</Link>
+          <Link to="/book">{t.nav.book}</Link>
         </div>
         <Link to="/" className="btn btn--amber">
-          Back to the studio <Arrow />
+          {t.notFound.back} <Arrow />
         </Link>
       </div>
     </section>

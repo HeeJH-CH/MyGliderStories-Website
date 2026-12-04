@@ -2965,3 +2965,107 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Pantry feeding guide */
+.feeding-guide {
+  background: var(--cream);
+  border-top: 1px solid var(--line-2);
+}
+
+.feeding-guide__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 350px) minmax(0, 1fr);
+  gap: 64px;
+  align-items: center;
+}
+
+.feeding-guide__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 18px 44px rgba(74, 32, 44, 0.12);
+}
+
+.feeding-guide__copy h2 {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.2vw, 44px);
+  line-height: 1.1;
+  margin: 10px 0 14px;
+}
+
+.feeding-guide__lede {
+  color: var(--ink-dim);
+  max-width: 46ch;
+}
+
+.feeding-steps {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+  max-width: 60ch;
+}
+
+.feeding-steps li {
+  display: flex;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-2);
+}
+
+.feeding-steps li > span {
+  font-family: var(--serif);
+  color: var(--accent);
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.feeding-steps h3 {
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+
+.feeding-steps p {
+  color: var(--ink-dim);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+@media (max-width: 900px) {
+  .feeding-guide__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  .feeding-guide__media {
+    max-width: 320px;
+  }
+}
+
+/* Wide card for a landscape post (the "why our food" infographic) */
+.press-card--wide {
+  grid-column: span 2;
+}
+
+.press-card--wide img {
+  height: 280px;
+  object-fit: contain;
+  background: var(--cream);
+  padding: 12px;
+}
+
+@media (max-width: 900px) {
+  .press-card--wide img {
+    height: 240px;
+  }
+}
+
+@media (max-width: 640px) {
+  .press-card--wide {
+    grid-column: auto;
+  }
+
+  .press-card--wide img {
+    height: 200px;
+  }
+}

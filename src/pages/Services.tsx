@@ -4,48 +4,41 @@ import { Sparkles } from '../components/Sparkles'
 import { Arrow, FaqList, SectionHead } from '../components/ui'
 import { BRAND, careMenu, faqs, foodMenu, meatballMenu, services, waLink } from '../data/content'
 import { asset } from '../lib/asset'
-
-const aftercare = [
-  {
-    title: 'Keep the fleece coming',
-    body: 'Freshly filed nails still catch on loose threads. Check pouches and hammocks for loops before bedtime.',
-  },
-  {
-    title: 'Watch the landing',
-    body: 'If they slip on smooth surfaces for more than a day or seem tender on a paw, message us — a re-check is free within a week.',
-  },
-  {
-    title: 'Book the next one now',
-    body: 'Three to four weeks is the sweet spot. We will note the date and send a reminder the week before.',
-  },
-]
+import { useLang } from '../lib/i18n'
 
 export default function Services() {
+  const { t, say } = useLang()
+
+  const aftercare = [
+    { title: t.services.after1, body: t.services.after1Body },
+    { title: t.services.after2, body: t.services.after2Body },
+    { title: t.services.after3, body: t.services.after3Body },
+  ]
+
   return (
     <>
       <section className="page-hero page-hero--care">
         <div className="shell page-hero__inner">
           <Reveal as="p" className="eyebrow" variant="fade">
             <span className="eyebrow__dot" />
-            Care menu · Studio rates
+            {t.services.eyebrow}
           </Reveal>
           <Reveal delay={60}>
             <h1>
-              Gentle hands,
+              {t.services.line1}
               <br />
-              <em>tiny</em> nails.
+              <em>{t.services.line2}</em> {t.services.line3}
             </h1>
           </Reveal>
           <Reveal as="p" className="page-hero__lede" delay={140}>
-            Nail cutting from RM 12, main food from RM 10 and hotel nights from RM 15. Everything below
-            happens in a dim, quiet room — and every visit ends with a note you can keep.
+            {t.services.lede}
           </Reveal>
           <Reveal className="page-hero__meta" delay={200}>
-            <span>Appointment only</span>
+            <span>{t.services.meta1}</span>
             <span>·</span>
-            <span>Prices confirmed on WhatsApp</span>
+            <span>{t.services.meta3}</span>
             <span>·</span>
-            <span>{BRAND.location}</span>
+            <span>{say(BRAND.location)}</span>
           </Reveal>
         </div>
         <div className="page-hero__orb page-hero__orb--1" aria-hidden="true" />
@@ -57,48 +50,50 @@ export default function Services() {
         <section className="section service-detail" key={service.id} id={service.id}>
           <div className={`shell service-detail__grid ${index % 2 === 1 ? 'is-reversed' : ''}`}>
             <Reveal className="service-detail__media" variant={index % 2 === 1 ? 'right' : 'left'}>
-              <img src={service.image} alt={service.imageAlt} loading="lazy" />
+              <img src={service.image} alt={say(service.imageAlt)} loading="lazy" />
               <div className="service-detail__price">
                 <span>{service.price}</span>
-                <em>{service.unit}</em>
+                <em>{say(service.unit)}</em>
               </div>
             </Reveal>
             <div className="service-detail__copy">
               <p className="eyebrow">
                 <span className="eyebrow__dot" />
-                {service.tagline}
+                {say(service.tagline)}
               </p>
-              <h2>{service.name}</h2>
-              <p className="service-detail__lede">{service.description}</p>
+              <h2>{say(service.name)}</h2>
+              <p className="service-detail__lede">{say(service.description)}</p>
               <ul className="tick-list">
                 {service.includes.map((item) => (
-                  <li key={item}>
+                  <li key={say(item)}>
                     <span aria-hidden="true">✦</span>
-                    {item}
+                    {say(item)}
                   </li>
                 ))}
               </ul>
               <div className="service-detail__meta">
                 <div>
-                  <span>Session</span>
-                  <strong>{service.duration}</strong>
+                  <span>{t.services.session}</span>
+                  <strong>{say(service.duration)}</strong>
                 </div>
                 <div>
-                  <span>Booking</span>
-                  <strong>WhatsApp confirmed</strong>
+                  <span>{t.services.booking}</span>
+                  <strong>{t.services.bookingValue}</strong>
                 </div>
               </div>
               <div className="service-detail__actions">
                 <Link to="/book" className="btn btn--amber">
-                  Book {service.name.split(' ')[0].toLowerCase()} <Arrow />
+                  {t.services.bookThis} <Arrow />
                 </Link>
                 <a
                   className="text-link"
-                  href={waLink(`Hi MyGliderStories! I would like to ask about ${service.name.toLowerCase()}.`)}
+                  href={waLink(
+                    `Hi MyGliderStories! I would like to ask about ${say(service.name)} (${service.price}).`,
+                  )}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Ask a question
+                  {t.services.ask}
                 </a>
               </div>
             </div>
@@ -109,22 +104,22 @@ export default function Services() {
       <section id="menu" className="section menu-section">
         <div className="shell">
           <SectionHead
-            eyebrow="Full menu · Current rates"
+            eyebrow={t.services.menuEyebrow}
             title={
               <>
-                The whole menu,
+                {t.services.menuLine1}
                 <br />
-                <em>openly.</em>
+                <em>{t.services.menuLine2}</em>
               </>
             }
-            lede="Small or large, basic or with chicken, plus the extras you can mix into the batch. Prices are per tub; nothing is added at checkout."
+            lede={t.services.menuLede}
           />
           <div className="menu-grid">
             {foodMenu.map((group, index) => (
               <Reveal className="menu-card" key={group.id} delay={index * 70}>
                 <header className="menu-card__head">
-                  <h3>{group.title}</h3>
-                  <span>{group.note}</span>
+                  <h3>{say(group.title)}</h3>
+                  <span>{say(group.note)}</span>
                 </header>
                 <div className="menu-card__columns">
                   <span>{group.columns[0]}</span>
@@ -132,8 +127,8 @@ export default function Services() {
                 </div>
                 <ul className="menu-card__rows">
                   {group.rows.map((row) => (
-                    <li key={row.label}>
-                      <span>{row.label}</span>
+                    <li key={say(row.label)}>
+                      <span>{say(row.label)}</span>
                       <em>{row.small}</em>
                       <strong>{row.large}</strong>
                     </li>
@@ -143,8 +138,8 @@ export default function Services() {
             ))}
             <Reveal className="menu-card" delay={140}>
               <header className="menu-card__head">
-                <h3>Snacks · meatball</h3>
-                <span>Chicken, boiled then frozen</span>
+                <h3>{t.services.meatballTitle}</h3>
+                <span>{t.services.meatballNote}</span>
               </header>
               <div className="menu-card__columns">
                 <span>50 g</span>
@@ -154,7 +149,7 @@ export default function Services() {
                 {meatballMenu.map((row) => (
                   <li key={row.flavour}>
                     <span>
-                      {row.flavour} <i>{row.detail}</i>
+                      {row.flavour} <i>{say(row.detail)}</i>
                     </span>
                     <em>{row.small}</em>
                     <strong>{row.large}</strong>
@@ -163,21 +158,18 @@ export default function Services() {
               </ul>
             </Reveal>
           </div>
-          <p className="menu-note">
-            Customise menu: every extra fruit or veg + RM 5. Calcium, multivitamin and Ensure are mixed into
-            your batch — we do not sell them as separate powders.
-          </p>
+          <p className="menu-note">{t.services.menuNote}</p>
 
           <div className="care-menu">
             {careMenu.map((item) => (
-              <div className="care-menu__row" key={item.label}>
+              <div className="care-menu__row" key={say(item.label)}>
                 <div>
-                  <h4>{item.label}</h4>
-                  <p>{item.detail}</p>
+                  <h4>{say(item.label)}</h4>
+                  <p>{say(item.detail)}</p>
                 </div>
                 <div className="care-menu__price">
-                  <strong>{item.price}</strong>
-                  <span>{item.unit}</span>
+                  <strong>{say(item.price)}</strong>
+                  <span>{say(item.unit)}</span>
                 </div>
               </div>
             ))}
@@ -188,15 +180,15 @@ export default function Services() {
       <section className="section aftercare">
         <div className="shell">
           <SectionHead
-            eyebrow="After the appointment"
+            eyebrow={t.services.afterEyebrow}
             title={
               <>
-                The part that happens
+                {t.services.afterLine1}
                 <br />
-                at <em>home.</em>
+                {t.services.afterLine2} <em>{t.services.afterEm}</em>
               </>
             }
-            lede="A trim is only as good as the week that follows it. Three small things make the next visit easier."
+            lede={t.services.afterLede}
           />
           <div className="aftercare__grid">
             {aftercare.map((item, index) => (
@@ -215,52 +207,54 @@ export default function Services() {
           <div>
             <p className="eyebrow">
               <span className="eyebrow__dot" />
-              Trade &amp; pet shops
+              {t.services.tradeEyebrow}
             </p>
             <h2>
-              Your shelves,
+              {t.services.tradeLine1}
               <br />
-              our <em>pantry.</em>
+              {t.services.tradeLine2} <em>{t.services.tradeEm}</em>
             </h2>
-            <p className="trade-detail__lede">
-              We work with independent pet shops, breeders and groomers who want a reliable glider range
-              without tying up cash in stock that expires. Order small, restock often, and send your
-              customers to us for nail cutting when they need it.
-            </p>
+            <p className="trade-detail__lede">{t.services.tradeLede}</p>
             <div className="trade-detail__cols">
               <div>
-                <h3>What we supply</h3>
+                <h3>{t.services.supply}</h3>
                 <ul>
-                  <li>Frozen main food — basic &amp; chicken series</li>
-                  <li>Chicken meatballs — ORI, RED, PURPLE</li>
-                  <li>Counter displays &amp; portion cards</li>
+                  <li>{t.services.supply1}</li>
+                  <li>{t.services.supply2}</li>
+                  <li>{t.services.supply3}</li>
                 </ul>
               </div>
               <div>
-                <h3>What we run</h3>
+                <h3>{t.services.run}</h3>
                 <ul>
-                  <li>In-store grooming days</li>
-                  <li>Staff care briefings</li>
-                  <li>Customer starter workshops</li>
+                  <li>{t.services.run1}</li>
+                  <li>{t.services.run2}</li>
+                  <li>{t.services.run3}</li>
                 </ul>
               </div>
             </div>
             <a
               className="btn btn--amber"
-              href={waLink(
-                'Hi MyGliderStories! I would like trade details. My shop name and location:',
-              )}
+              href={waLink('Hi MyGliderStories! I would like trade details. My shop name and location:')}
               target="_blank"
               rel="noreferrer"
             >
-              Ask for trade rates <Arrow />
+              {t.services.tradeCta} <Arrow />
             </a>
           </div>
           <Reveal className="trade-detail__media" variant="scale">
-            <img src={asset('/images/food-prep.jpg')} alt="Four tubs of freshly blended main food, poured and ready for the freezer" loading="lazy" />
+            <img
+              src={asset('/images/food-prep-bowls.jpg')}
+              alt={say({
+                en: 'Bowls of chicken mince, beetroot blend and chopped greens on a kitchen counter, ready to be mixed',
+                ms: 'Mangkuk ayam cincang, campuran beetroot dan sayur hijau di atas meja dapur, sedia dicampur',
+                zh: '厨房台面上准备混合的鸡肉碎、红菜头泥与切好的青菜',
+              })}
+              loading="lazy"
+            />
             <div className="trade-detail__badge">
-              <strong>No minimum order</strong>
-              <span>Restock reminders included</span>
+              <strong>{t.services.badgeTitle}</strong>
+              <span>{t.services.badgeSub}</span>
             </div>
           </Reveal>
         </div>
@@ -270,15 +264,15 @@ export default function Services() {
         <div className="shell faq-section__grid">
           <div className="faq-section__intro">
             <SectionHead
-              eyebrow="Questions"
+              eyebrow={t.services.faqEyebrow}
               title={
                 <>
-                  Everything else,
+                  {t.services.faqLine1}
                   <br />
-                  in <em>plain words.</em>
+                  {t.services.faqLine2} <em>{t.services.faqEm}</em>
                 </>
               }
-              lede="If your question is not here, message us. We would rather answer twice than have you guess."
+              lede={t.services.faqLede}
             />
             <a
               className="text-link"
@@ -286,11 +280,11 @@ export default function Services() {
               target="_blank"
               rel="noreferrer"
             >
-              Message the studio <Arrow />
+              {t.services.faqAsk} <Arrow />
             </a>
           </div>
           <Reveal className="faq-section__list" delay={80}>
-            <FaqList items={faqs} />
+            <FaqList items={faqs.map((faq) => ({ q: say(faq.q), a: say(faq.a) }))} />
           </Reveal>
         </div>
       </section>
@@ -298,11 +292,11 @@ export default function Services() {
       <section className="mini-cta">
         <div className="shell mini-cta__inner">
           <div>
-            <h2>Ready when they are.</h2>
-            <p>Pick a day, tell us about your glider, and we will confirm the quietest slot.</p>
+            <h2>{t.services.ctaTitle}</h2>
+            <p>{t.services.ctaBody}</p>
           </div>
           <Link to="/book" className="btn btn--amber">
-            Book an appointment <Arrow />
+            {t.common.bookAppointment} <Arrow />
           </Link>
         </div>
       </section>

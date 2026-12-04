@@ -5,6 +5,8 @@ import { Arrow } from '../components/ui'
 import { Reveal } from '../components/Reveal'
 import { Sparkles } from '../components/Sparkles'
 import { BRAND, products, waLink } from '../data/content'
+import { asset } from '../lib/asset'
+import { tx, useLang } from '../lib/i18n'
 import {
   buildOrderMessage,
   cartCount,
@@ -21,13 +23,15 @@ import {
   validateOrder,
   type OrderDetails,
   type OrderLine,
+  type OrderProblem,
 } from '../lib/order'
 
-const categories = ['All', 'Main food', 'Meatballs'] as const
+type Category = 'all' | 'main' | 'meatballs'
 
 type Step = 'cart' | 'review' | 'sent'
 
 export default function Pantry() {
+  const { t, say, lang } = useLang()
   const [lines, setLines] = useState<OrderLine[]>(loadLines)
   const [picked, setPicked] = useState<Record<string, Record<string, string>>>(() =>
     Object.fromEntries(
@@ -40,33 +44,44 @@ export default function Pantry() {
   const [extras, setExtras] = useState<Record<string, string[]>>(() =>
     Object.fromEntries(products.map((product) => [product.id, []])),
   )
-  const [category, setCategory] = useState<(typeof categories)[number]>('All')
+  const [category, setCategory] = useState<Category>('all')
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState<Step>('cart')
   const [details, setDetails] = useState<OrderDetails>(emptyDetails)
   const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState<OrderProblem>('')
   const [copied, setCopied] = useState(false)
   const [added, setAdded] = useState('')
 
   const drawerRef = useRef<HTMLElement>(null)
 
-  const items = useMemo(() => detailLines(lines), [lines])
+  const categories: { id: Category; label: string }[] = [
+    { id: 'all', label: t.pantry.catAll },
+    { id: 'main', label: t.pantry.catMain },
+    { id: 'meatballs', label: t.pantry.catMeatballs },
+  ]
+
+  const items = useMemo(() => detailLines(lines, lang), [lines, lang])
   const count = cartCount(lines)
   const total = cartTotal(items)
   const days = useMemo(
     () =>
-      orderDayOptions(10).map((day) => ({
+      orderDayOptions(10, lang).map((day) => ({
         ...day,
-        disabled: orderTimeOptions(day.value).length === 0,
+        disabled: orderTimeOptions(day.value, lang).length === 0,
       })),
-    [open],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [open, lang],
   )
-  const times = useMemo(() => orderTimeOptions(details.date), [details.date, open])
+  const times = useMemo(
+    () => orderTimeOptions(details.date, lang),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [details.date, open, lang],
+  )
   const chosenDay = days.find((day) => day.value === details.date)
   const chosenTime = times.find((time) => time.value === details.time)
   const filtered =
-    category === 'All' ? products : products.filter((product) => product.category === category)
+    category === 'all' ? products : products.filter((product) => product.category === category)
 
   useEffect(() => {
     saveLines(lines)
@@ -114,7 +129,7 @@ export default function Pantry() {
 
   const chooseDay = (date: string) => {
     setDetails((current) => {
-      const options = orderTimeOptions(date)
+      const options = orderTimeOptions(date, lang)
       const time = options.some((option) => option.value === current.time)
         ? current.time
         : (options[0]?.value ?? '')
@@ -218,25 +233,24 @@ export default function Pantry() {
         <div className="shell page-hero__inner">
           <Reveal as="p" className="eyebrow" variant="fade">
             <span className="eyebrow__dot" />
-            The pantry · Small batches
+            {t.pantry.eyebrow}
           </Reveal>
           <Reveal delay={60}>
             <h1>
-              Food for the
+              {t.pantry.line1}
               <br />
-              hours they are <em>awake.</em>
+              {t.pantry.line2} <em>{t.pantry.line3}</em>
             </h1>
           </Reveal>
           <Reveal as="p" className="page-hero__lede" delay={140}>
-            Main food in two series — basic fruit and veg, or with chicken — plus chicken meatballs in three
-            flavours. Build your order, tell us pickup or delivery, and send it to WhatsApp to confirm.
+            {t.pantry.lede}
           </Reveal>
           <Reveal className="page-hero__meta" delay={200}>
-            <span>From RM 8</span>
+            <span>{t.pantry.meta1}</span>
             <span>·</span>
-            <span>Made weekly in small batches</span>
+            <span>{t.pantry.meta2}</span>
             <span>·</span>
-            <span>No online payment</span>
+            <span>{t.pantry.meta3}</span>
           </Reveal>
         </div>
         <div className="page-hero__orb page-hero__orb--3" aria-hidden="true" />
@@ -246,29 +260,31 @@ export default function Pantry() {
       <section className="section pantry-shop">
         <div className="shell">
           <div className="shop-bar">
-            <div className="shop-filters" role="tablist" aria-label="Product categories">
+            <div className="shop-filters" role="tablist" aria-label={t.pantry.yourOrder}>
               {categories.map((item) => (
                 <button
-                  key={item}
+                  key={item.id}
                   type="button"
                   role="tab"
-                  aria-selected={category === item}
-                  className={`chip ${category === item ? 'is-active' : ''}`}
-                  onClick={() => setCategory(item)}
+                  aria-selected={category === item.id}
+                  className={`chip ${category === item.id ? 'is-active' : ''}`}
+                  onClick={() => setCategory(item.id)}
                 >
-                  {item}
+                  {item.label}
                 </button>
               ))}
             </div>
-            <button type="button" className={`order-pill ${count > 0 ? 'has-items' : ''}`} onClick={openDrawer}>
-              Your order
+            <button
+              type="button"
+              className={`order-pill ${count > 0 ? 'has-items' : ''}`}
+              onClick={openDrawer}
+            >
+              {t.pantry.yourOrder}
               <span key={count}>{count}</span>
               {count > 0 && <strong>RM {total}</strong>}
             </button>
             <p className="sr-only" aria-live="polite">
-              {count === 0
-                ? 'Your order is empty.'
-                : `${count} item${count === 1 ? '' : 's'} in your order, RM ${total}.`}
+              {count === 0 ? t.pantry.emptyAria : `${count} ${t.pantry.itemsInOrder}, RM ${total}.`}
             </p>
           </div>
 
@@ -280,31 +296,33 @@ export default function Pantry() {
                   Object.entries(variant.options).every(([key, value]) => chosen[key] === value),
                 ) ?? product.variants[0]
               const chosenExtras = extras[product.id] ?? []
-              const selectedAddons = product.addons?.choices.filter((choice) =>
-                chosenExtras.includes(choice.id),
-              ) ?? []
+              const selectedAddons =
+                product.addons?.choices.filter((choice) => chosenExtras.includes(choice.id)) ?? []
               const price = (product.addons?.price ?? 0) * selectedAddons.length + selected.price
               const currentKey = lineKey(product.id, selected.id, chosenExtras)
+              const productName = say(product.name)
               return (
                 <Reveal key={product.id} delay={(index % 3) * 70} className="shop-card">
                   <div className="shop-card__media">
-                    <img src={product.image} alt={product.imageAlt} loading="lazy" />
-                    {product.badge && <span className="badge">{product.badge}</span>}
-                    <span className="shop-card__cat">{product.category}</span>
+                    <img src={product.image} alt={say(product.imageAlt)} loading="lazy" />
+                    {product.badge && <span className="badge">{say(product.badge)}</span>}
+                    <span className="shop-card__cat">
+                      {product.category === 'main' ? t.pantry.catMain : t.pantry.catMeatballs}
+                    </span>
                   </div>
                   <div className="shop-card__body">
                     <div className="shop-card__title">
-                      <h3>{product.name}</h3>
-                      <span>{selected.detail}</span>
+                      <h3>{productName}</h3>
+                      <span>{say(selected.detail)}</span>
                     </div>
-                    <p>{product.blurb}</p>
+                    <p>{say(product.blurb)}</p>
                     {product.groups.map((group) => (
                       <div className="shop-card__option" key={group.key}>
-                        <span className="shop-card__option-label">{group.label}</span>
+                        <span className="shop-card__option-label">{say(group.label)}</span>
                         <div
                           className="shop-card__variants"
                           role="group"
-                          aria-label={`${product.name} ${group.label.toLowerCase()}`}
+                          aria-label={`${productName} ${say(group.label)}`}
                         >
                           {group.choices.map((choice) => (
                             <button
@@ -312,10 +330,10 @@ export default function Pantry() {
                               type="button"
                               className={`variant ${chosen[group.key] === choice.id ? 'is-active' : ''}`}
                               aria-pressed={chosen[group.key] === choice.id}
-                              title={choice.note}
+                              title={say(choice.note)}
                               onClick={() => choose(product.id, group.key, choice.id)}
                             >
-                              {choice.label}
+                              {say(choice.label)}
                             </button>
                           ))}
                         </div>
@@ -324,12 +342,12 @@ export default function Pantry() {
                     {product.addons && (
                       <div className="shop-card__option">
                         <span className="shop-card__option-label">
-                          {product.addons.label} · RM {product.addons.price} each
+                          {say(product.addons.label)} · RM {product.addons.price} {t.pantry.each}
                         </span>
                         <div
                           className="shop-card__variants"
                           role="group"
-                          aria-label={`${product.name} supplements`}
+                          aria-label={`${productName} ${say(product.addons.label)}`}
                         >
                           {product.addons.choices.map((choice) => (
                             <button
@@ -337,21 +355,21 @@ export default function Pantry() {
                               type="button"
                               className={`variant ${chosenExtras.includes(choice.id) ? 'is-active' : ''}`}
                               aria-pressed={chosenExtras.includes(choice.id)}
-                              title={choice.note}
+                              title={say(choice.note)}
                               onClick={() => toggleExtra(product.id, choice.id)}
                             >
-                              + {choice.label}
+                              + {say(choice.label)}
                             </button>
                           ))}
                         </div>
                         <span className="shop-card__option-hint">
                           {selectedAddons.length > 0
-                            ? `Mixed into this batch: ${selectedAddons.map((addon) => addon.label).join(', ')}`
-                            : 'Nothing selected — the plain recipe.'}
+                            ? `${t.pantry.mixedIn}: ${selectedAddons.map((addon) => say(addon.label)).join(', ')}`
+                            : t.pantry.nothingSelected}
                         </span>
                       </div>
                     )}
-                    {product.note && <p className="shop-card__note">{product.note}</p>}
+                    {product.note && <p className="shop-card__note">{say(product.note)}</p>}
                     <div className="shop-card__foot">
                       <strong>RM {price}</strong>
                       <button
@@ -361,11 +379,11 @@ export default function Pantry() {
                       >
                         {added === currentKey ? (
                           <>
-                            Added <span aria-hidden="true">✓</span>
+                            {t.pantry.added} <span aria-hidden="true">✓</span>
                           </>
                         ) : (
                           <>
-                            Add <span aria-hidden="true">+</span>
+                            {t.pantry.add} <span aria-hidden="true">+</span>
                           </>
                         )}
                       </button>
@@ -379,31 +397,25 @@ export default function Pantry() {
           <div className="pantry-notes">
             <div>
               <span className="pantry-notes__icon" aria-hidden="true">✦</span>
-              <h3>Free portion guide</h3>
-              <p>Every first order comes with a printed guide to amounts, timing and thawing.</p>
+              <h3>{t.pantry.guideTitle}</h3>
+              <p>{t.pantry.guideBody}</p>
             </div>
             <div>
               <span className="pantry-notes__icon" aria-hidden="true">✦</span>
-              <h3>Fresh, not dusty</h3>
-              <p>We pack in small batches and date every tub. Ask us for the pack date any time.</p>
+              <h3>{t.pantry.freshTitle}</h3>
+              <p>{t.pantry.freshBody}</p>
             </div>
             <div>
               <span className="pantry-notes__icon" aria-hidden="true">✦</span>
-              <h3>Made to their taste</h3>
-              <p>
-                Calcium, multivitamin or Ensure can be mixed into the batch, and extra fruit or veg is
-                RM 5. Tell us what they leave behind and we will adjust.
-              </p>
+              <h3>{t.pantry.tasteTitle}</h3>
+              <p>{t.pantry.tasteBody}</p>
             </div>
           </div>
 
           <div className="shop-trade">
             <div>
-              <h3>Run a pet shop?</h3>
-              <p>
-                Stock the pantry at trade rates, with no minimum order and restock reminders. Our food is
-                also carried at Pet Tales and 7th Avenue Veterinary Clinic.
-              </p>
+              <h3>{t.pantry.tradeTitle}</h3>
+              <p>{t.pantry.tradeBody}</p>
             </div>
             <a
               className="btn btn--outline-dark"
@@ -411,289 +423,391 @@ export default function Pantry() {
               target="_blank"
               rel="noreferrer"
             >
-              Trade enquiry <Arrow />
+              {t.pantry.tradeCta} <Arrow />
             </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="section feeding-guide">
+        <div className="shell feeding-guide__grid">
+          <Reveal className="feeding-guide__media" variant="left">
+            <img
+              src={asset('/images/feeding-guide.jpg')}
+              alt={say(
+                tx(
+                  'Three-step feeding guide: take two to three cubes per glider, serve directly, then clear the bowl in the morning',
+                  'Panduan memberi makan tiga langkah: ambil dua hingga tiga kiub seekor, hidang terus, kemudian kosongkan mangkuk pada pagi',
+                  '三步喂食指南：每只取两到三块、直接上桌、早上清空碗',
+                ),
+              )}
+              loading="lazy"
+            />
+          </Reveal>
+          <div className="feeding-guide__copy">
+            <p className="eyebrow">
+              <span className="eyebrow__dot" />
+              {say(tx('How to feed', 'Cara memberi makan', '怎么喂'))}
+            </p>
+            <h2>{say(tx('Three cubes. No cooking.', 'Tiga kiub. Tanpa memasak.', '三块，免煮。'))}</h2>
+            <p className="feeding-guide__lede">
+              {say(
+                tx(
+                  'The cubes are already balanced and frozen — feeding is the easy part.',
+                  'Kiub sudah seimbang dan dibekukan — memberi makan ialah bahagian yang mudah.',
+                  '方块已经调配好并冷冻——喂食才是最轻松的部分。',
+                ),
+              )}
+            </p>
+            <ol className="feeding-steps">
+              <li>
+                <span>01</span>
+                <div>
+                  <h3>{say(tx('Take 2–3 cubes per glider', 'Ambil 2–3 kiub seekor', '每只取 2–3 块'))}</h3>
+                  <p>
+                    {say(
+                      tx(
+                        'Straight from the freezer — adjust a little for appetite, age and how active they are at night.',
+                        'Terus dari peti sejuk — laraskan sedikit mengikut selera, umur dan keaktifan malam mereka.',
+                        '直接从冷冻库拿出——按食欲、年纪和夜间活动量稍微调整。',
+                      ),
+                    )}
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span>02</span>
+                <div>
+                  <h3>{say(tx('Serve as it is', 'Hidang terus', '直接上桌'))}</h3>
+                  <p>
+                    {say(
+                      tx(
+                        'No cooking, no soaking overnight. Add a meatball or extra fruit if they are extra hungry.',
+                        'Tiada memasak, tiada rendaman semalaman. Tambah bebola atau buah jika mereka lebih lapar.',
+                        '不用煮、不用提前泡。特别饿的话加一颗鸡肉丸或一点水果。',
+                      ),
+                    )}
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span>03</span>
+                <div>
+                  <h3>{say(tx('Clear the bowl in the morning', 'Kosongkan mangkuk pada pagi', '早上清空碗'))}</h3>
+                  <p>
+                    {say(
+                      tx(
+                        'Take out whatever is left after breakfast, so the next night starts fresh.',
+                        'Buang sisa selepas sarapan, supaya malam seterusnya bermula segar.',
+                        '早餐后把剩下的拿走，让下一晚从新鲜的开始。',
+                      ),
+                    )}
+                  </p>
+                </div>
+              </li>
+            </ol>
           </div>
         </div>
       </section>
 
       {createPortal(
         <>
-          <div className={`drawer-backdrop ${open ? 'is-open' : ''}`} onClick={() => setOpen(false)} aria-hidden={!open} />
+          <div
+            className={`drawer-backdrop ${open ? 'is-open' : ''}`}
+            onClick={() => setOpen(false)}
+            aria-hidden={!open}
+          />
           <aside
-        className={`drawer ${open ? 'is-open' : ''}`}
-        aria-label="Your order"
-        aria-hidden={!open}
-        role="dialog"
-        aria-modal="true"
-        tabIndex={-1}
-        ref={drawerRef}
-      >
-        <div className="drawer__head">
-          <div>
-            <span className="eyebrow__dot" />
-            <h2>{step === 'review' ? 'Check your order' : step === 'sent' ? 'Send on WhatsApp' : 'Your order'}</h2>
-          </div>
-          <button type="button" className="drawer__close" onClick={() => setOpen(false)} aria-label="Close order">
-            <span />
-            <span />
-          </button>
-        </div>
+            className={`drawer ${open ? 'is-open' : ''}`}
+            aria-label={t.pantry.yourOrder}
+            aria-hidden={!open}
+            role="dialog"
+            aria-modal="true"
+            tabIndex={-1}
+            ref={drawerRef}
+          >
+            <div className="drawer__head">
+              <div>
+                <span className="eyebrow__dot" />
+                <h2>
+                  {step === 'review'
+                    ? t.pantry.drawerReview
+                    : step === 'sent'
+                      ? t.pantry.drawerSent
+                      : t.pantry.drawerOrder}
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="drawer__close"
+                onClick={() => setOpen(false)}
+                aria-label={t.pantry.closeOrder}
+              >
+                <span />
+                <span />
+              </button>
+            </div>
 
-        {step === 'sent' ? (
-          <div className="drawer__sent">
-            <span className="sent__mark" aria-hidden="true">✓</span>
-            <h3>One last step on WhatsApp.</h3>
-            <p>
-              WhatsApp should have opened with your order ready to send. Press send in the chat and we will
-              confirm stock, the {details.fulfilment === 'delivery' ? 'delivery fee and slot' : 'pickup time'}.
-            </p>
-            <div className="sent__preview">{message}</div>
-            <div className="drawer__sent-actions">
-              <a className="btn btn--amber btn--full" href={waLink(message)} target="_blank" rel="noreferrer">
-                Open WhatsApp <Arrow />
-              </a>
-              <button type="button" className="btn btn--outline-dark btn--full" onClick={copy}>
-                {copied ? 'Copied ✓' : 'Copy order message'}
-              </button>
-              <button type="button" className="text-link" onClick={() => setOpen(false)}>
-                Back to the pantry <Arrow />
-              </button>
-            </div>
-            <a className="drawer__call" href={`tel:+${BRAND.whatsapp}`}>
-              Or call {BRAND.whatsappDisplay}
-            </a>
-          </div>
-        ) : items.length === 0 ? (
-          <div className="drawer__empty">
-            <p>Nothing here yet.</p>
-            <span>Add a tub or a pack and we will build the order for you.</span>
-            <button type="button" className="text-link" onClick={() => setOpen(false)}>
-              Back to the pantry <Arrow />
-            </button>
-          </div>
-        ) : step === 'review' ? (
-          <>
-            <div className="drawer__body">
-              <ul className="review-list">
-                {items.map((item) => (
-                  <li key={item.key}>
-                    <span>
-                      {item.product.name} · {item.label} × {item.qty}
-                    </span>
-                    <strong>RM {item.price * item.qty}</strong>
-                  </li>
-                ))}
-              </ul>
-              <div className="review-block">
-                <span>Collect or deliver</span>
-                <strong>
-                  {details.fulfilment === 'delivery' ? 'Delivery' : 'Pickup at the studio'}
-                </strong>
-                {details.fulfilment === 'delivery' && <p>{details.address}</p>}
-                {details.date && details.time && (
-                  <p>Preferred: {formatOrderWhen(details.date, details.time)}</p>
-                )}
-              </div>
-              <div className="review-block">
-                <span>Contact</span>
-                <strong>{details.name}</strong>
-                <p>Remarks: {details.notes.trim() || '—'}</p>
-              </div>
-              {error && <p className="form-error">{error}</p>}
-            </div>
-            <div className="drawer__foot">
-              <div className="drawer__total">
-                <span>Subtotal</span>
-                <strong>RM {total}</strong>
-              </div>
-              <p>
-                Nothing is charged here. Sending opens WhatsApp with this order, and we confirm stock,
-                {details.fulfilment === 'delivery' ? ' the delivery fee and' : ''} the rate in the chat.
-              </p>
-              <button type="button" className="btn btn--amber btn--full" onClick={confirm}>
-                Confirm &amp; send on WhatsApp <Arrow />
-              </button>
-              <button type="button" className="drawer__back" onClick={() => setStep('cart')}>
-                Edit order details
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="drawer__body">
-              <div className="drawer__items">
-                {items.map((item) => (
-                  <div className="drawer__item" key={item.key}>
-                    <img src={item.product.image} alt="" />
-                    <div className="drawer__item-main">
-                      <strong>{item.product.name}</strong>
-                      <span>
-                        {item.label} · RM {item.price}
-                      </span>
-                      <div className="qty">
-                        <button
-                          type="button"
-                          onClick={() => changeQty(item.key, -1)}
-                          aria-label={`Remove one ${item.product.name}, ${item.label}`}
-                        >
-                          −
-                        </button>
-                        <span>{item.qty}</span>
-                        <button
-                          type="button"
-                          onClick={() => changeQty(item.key, 1)}
-                          aria-label={`Add one ${item.product.name}, ${item.label}`}
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-                    <strong className="drawer__item-total">RM {item.price * item.qty}</strong>
-                  </div>
-                ))}
-              </div>
-
-              <div className="drawer__details">
-                <h3>Your details</h3>
-                <div className="field">
-                  <label htmlFor="order-name">Your name *</label>
-                  <input
-                    id="order-name"
-                    value={details.name}
-                    onChange={updateDetails('name')}
-                    placeholder="Aisyah"
-                    autoComplete="name"
-                    required
-                  />
-                </div>
-                <p className="field__hint">
-                  No number needed — you will send the order from your own WhatsApp.
+            {step === 'sent' ? (
+              <div className="drawer__sent">
+                <span className="sent__mark" aria-hidden="true">✓</span>
+                <h3>{t.pantry.sentTitle}</h3>
+                <p>
+                  {details.fulfilment === 'delivery'
+                    ? t.pantry.sentBodyDelivery
+                    : t.pantry.sentBodyPickup}
                 </p>
-
-                <h3>Pickup or delivery</h3>
-                <div className="fulfilment" role="radiogroup" aria-label="Pickup or delivery">
-                  {fulfilmentOptions.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={details.fulfilment === option.value}
-                      className={`fulfilment__opt ${details.fulfilment === option.value ? 'is-active' : ''}`}
-                      onClick={() => {
-                        setDetails((current) => ({ ...current, fulfilment: option.value }))
-                        setError('')
-                      }}
-                    >
-                      <strong>{option.label}</strong>
-                      <span>{option.hint}</span>
-                    </button>
-                  ))}
-                </div>
-                {details.fulfilment === 'delivery' ? (
-                  <div className="field">
-                    <label htmlFor="order-address">Delivery address *</label>
-                    <textarea
-                      id="order-address"
-                      value={details.address}
-                      onChange={updateDetails('address')}
-                      placeholder="House / unit, street, area, postcode, city"
-                      rows={2}
-                      required
-                    />
-                  </div>
-                ) : (
-                  <p className="pickup-note">
-                    <strong>Collect from</strong>
-                    {BRAND.address}
-                  </p>
-                )}
-
-                <h3>When and remarks</h3>
-                <div className="field">
-                  <span className="field__legend">Preferred date *</span>
-                  <div className="when-days" role="radiogroup" aria-label="Preferred date">
-                    {days.map((day) => (
-                      <button
-                        key={day.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={details.date === day.value}
-                        className={`when-day ${details.date === day.value ? 'is-active' : ''}`}
-                        disabled={day.disabled}
-                        onClick={() => chooseDay(day.value)}
-                      >
-                        <strong>{day.label}</strong>
-                        <span>{day.detail}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <span className="field__hint">
-                    Studio hours, 10am – 9pm. Today is only shown while a slot is still an hour away.
-                  </span>
-                </div>
-                <div className="field">
-                  <label htmlFor="order-time">Preferred time *</label>
-                  <select
-                    id="order-time"
-                    value={details.time}
-                    onChange={updateDetails('time')}
-                    disabled={!details.date}
-                    required
+                <div className="sent__preview">{message}</div>
+                <div className="drawer__sent-actions">
+                  <a
+                    className="btn btn--amber btn--full"
+                    href={waLink(message)}
+                    target="_blank"
+                    rel="noreferrer"
                   >
-                    {!details.date && <option value="">Choose a date first</option>}
-                    {times.map((time) => (
-                      <option key={time.value} value={time.value}>
-                        {time.label}
-                      </option>
+                    {t.common.openWhatsApp} <Arrow />
+                  </a>
+                  <button type="button" className="btn btn--outline-dark btn--full" onClick={copy}>
+                    {copied ? t.common.copied : t.pantry.copyOrder}
+                  </button>
+                  <button type="button" className="text-link" onClick={() => setOpen(false)}>
+                    {t.common.backToPantry} <Arrow />
+                  </button>
+                </div>
+                <a className="drawer__call" href={`tel:+${BRAND.whatsapp}`}>
+                  {t.pantry.orCall} {BRAND.whatsappDisplay}
+                </a>
+              </div>
+            ) : items.length === 0 ? (
+              <div className="drawer__empty">
+                <p>{t.pantry.emptyTitle}</p>
+                <span>{t.pantry.emptyBody}</span>
+                <button type="button" className="text-link" onClick={() => setOpen(false)}>
+                  {t.common.backToPantry} <Arrow />
+                </button>
+              </div>
+            ) : step === 'review' ? (
+              <>
+                <div className="drawer__body">
+                  <ul className="review-list">
+                    {items.map((item) => (
+                      <li key={item.key}>
+                        <span>
+                          {say(item.product.name)} · {item.label} × {item.qty}
+                        </span>
+                        <strong>RM {item.price * item.qty}</strong>
+                      </li>
                     ))}
-                  </select>
-                  {details.date && times.length === 0 && (
-                    <span className="field__hint">
-                      No slots left on that day — please pick another date.
-                    </span>
-                  )}
-                </div>
-                {chosenDay && chosenTime && (
-                  <p className="when-summary" aria-live="polite">
-                    <span>{details.fulfilment === 'delivery' ? 'Delivery' : 'Pickup'}</span>
+                  </ul>
+                  <div className="review-block">
+                    <span>{t.pantry.collectOrDeliver}</span>
                     <strong>
-                      {chosenDay.label} · {chosenDay.detail} · {chosenTime.label}
+                      {details.fulfilment === 'delivery' ? t.pantry.delivery : t.pantry.pickup}
                     </strong>
-                  </p>
-                )}
-                <div className="field">
-                  <label htmlFor="order-notes">Remarks</label>
-                  <textarea
-                    id="order-notes"
-                    value={details.notes}
-                    onChange={updateDetails('notes')}
-                    placeholder="Extra fruit or veg, allergies, glider names, gate code…"
-                    rows={1}
-                  />
-                  <span className="field__hint">Optional — sent with your order on WhatsApp.</span>
+                    {details.fulfilment === 'delivery' && <p>{details.address}</p>}
+                    {details.date && details.time && (
+                      <p>
+                        {t.pantry.preferred}: {formatOrderWhen(details.date, details.time, lang)}
+                      </p>
+                    )}
+                  </div>
+                  <div className="review-block">
+                    <span>{t.pantry.contact}</span>
+                    <strong>{details.name}</strong>
+                    <p>
+                      {t.pantry.remarksLine}: {details.notes.trim() || '—'}
+                    </p>
+                  </div>
+                  {error && <p className="form-error">{t.errors[error]}</p>}
                 </div>
-                {error && <p className="form-error">{error}</p>}
-              </div>
-            </div>
+                <div className="drawer__foot">
+                  <div className="drawer__total">
+                    <span>{t.pantry.subtotal}</span>
+                    <strong>RM {total}</strong>
+                  </div>
+                  <p>
+                    {details.fulfilment === 'delivery'
+                      ? t.pantry.reviewNoteDelivery
+                      : t.pantry.reviewNotePickup}
+                  </p>
+                  <button type="button" className="btn btn--amber btn--full" onClick={confirm}>
+                    {t.pantry.confirmSend} <Arrow />
+                  </button>
+                  <button type="button" className="drawer__back" onClick={() => setStep('cart')}>
+                    {t.pantry.editOrder}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="drawer__body">
+                  <div className="drawer__items">
+                    {items.map((item) => (
+                      <div className="drawer__item" key={item.key}>
+                        <img src={item.product.image} alt="" />
+                        <div className="drawer__item-main">
+                          <strong>{say(item.product.name)}</strong>
+                          <span>
+                            {item.label} · RM {item.price}
+                          </span>
+                          <div className="qty">
+                            <button
+                              type="button"
+                              onClick={() => changeQty(item.key, -1)}
+                              aria-label={`− ${say(item.product.name)}, ${item.label}`}
+                            >
+                              −
+                            </button>
+                            <span>{item.qty}</span>
+                            <button
+                              type="button"
+                              onClick={() => changeQty(item.key, 1)}
+                              aria-label={`+ ${say(item.product.name)}, ${item.label}`}
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+                        <strong className="drawer__item-total">RM {item.price * item.qty}</strong>
+                      </div>
+                    ))}
+                  </div>
 
-            <div className="drawer__foot">
-              <div className="drawer__total">
-                <span>Subtotal</span>
-                <strong>RM {total}</strong>
-              </div>
-              <p>
-                No payment is taken here.{' '}
-                {details.fulfilment === 'delivery'
-                  ? 'The delivery fee is confirmed on WhatsApp.'
-                  : 'Pickup is at the Klang studio, by appointment.'}
-              </p>
-              <button type="button" className="btn btn--amber btn--full" onClick={review}>
-                Review order <Arrow />
-              </button>
-            </div>
-          </>
-        )}
+                  <div className="drawer__details">
+                    <h3>{t.pantry.yourDetails}</h3>
+                    <div className="field">
+                      <label htmlFor="order-name">{t.pantry.nameLabel} *</label>
+                      <input
+                        id="order-name"
+                        value={details.name}
+                        onChange={updateDetails('name')}
+                        placeholder={t.pantry.namePlaceholder}
+                        autoComplete="name"
+                        required
+                      />
+                    </div>
+                    <p className="field__hint">{t.pantry.noNumberHint}</p>
+
+                    <h3>{t.pantry.fulfilmentTitle}</h3>
+                    <div className="fulfilment" role="radiogroup" aria-label={t.pantry.fulfilmentTitle}>
+                      {fulfilmentOptions.map((option) => (
+                        <button
+                          key={option.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={details.fulfilment === option.value}
+                          className={`fulfilment__opt ${details.fulfilment === option.value ? 'is-active' : ''}`}
+                          onClick={() => {
+                            setDetails((current) => ({ ...current, fulfilment: option.value }))
+                            setError('')
+                          }}
+                        >
+                          <strong>{say(option.label)}</strong>
+                          <span>{say(option.hint)}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {details.fulfilment === 'delivery' ? (
+                      <div className="field">
+                        <label htmlFor="order-address">{t.pantry.deliveryAddress} *</label>
+                        <textarea
+                          id="order-address"
+                          value={details.address}
+                          onChange={updateDetails('address')}
+                          placeholder={t.pantry.addressPlaceholder}
+                          rows={2}
+                          required
+                        />
+                      </div>
+                    ) : (
+                      <p className="pickup-note">
+                        <strong>{t.pantry.collectFrom}</strong>
+                        {BRAND.address}
+                      </p>
+                    )}
+
+                    <h3>{t.pantry.whenTitle}</h3>
+                    <div className="field">
+                      <span className="field__legend">{t.pantry.preferredDate} *</span>
+                      <div className="when-days" role="radiogroup" aria-label={t.pantry.preferredDate}>
+                        {days.map((day) => (
+                          <button
+                            key={day.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={details.date === day.value}
+                            className={`when-day ${details.date === day.value ? 'is-active' : ''}`}
+                            disabled={day.disabled}
+                            onClick={() => chooseDay(day.value)}
+                          >
+                            <strong>{day.label}</strong>
+                            <span>{day.detail}</span>
+                          </button>
+                        ))}
+                      </div>
+                      <span className="field__hint">{t.pantry.hoursHint}</span>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="order-time">{t.pantry.preferredTime} *</label>
+                      <select
+                        id="order-time"
+                        value={details.time}
+                        onChange={updateDetails('time')}
+                        disabled={!details.date}
+                        required
+                      >
+                        {!details.date && <option value="">{t.pantry.chooseDateFirst}</option>}
+                        {times.map((time) => (
+                          <option key={time.value} value={time.value}>
+                            {time.label}
+                          </option>
+                        ))}
+                      </select>
+                      {details.date && times.length === 0 && (
+                        <span className="field__hint">{t.pantry.noSlots}</span>
+                      )}
+                    </div>
+                    {chosenDay && chosenTime && (
+                      <p className="when-summary" aria-live="polite">
+                        <span>
+                          {details.fulfilment === 'delivery' ? t.pantry.delivery : t.pantry.pickup}
+                        </span>
+                        <strong>
+                          {chosenDay.label} · {chosenDay.detail} · {chosenTime.label}
+                        </strong>
+                      </p>
+                    )}
+                    <div className="field">
+                      <label htmlFor="order-notes">{t.pantry.notesLabel}</label>
+                      <textarea
+                        id="order-notes"
+                        value={details.notes}
+                        onChange={updateDetails('notes')}
+                        placeholder={t.pantry.notesPlaceholder}
+                        rows={1}
+                      />
+                      <span className="field__hint">{t.pantry.notesHint}</span>
+                    </div>
+                    {error && <p className="form-error">{t.errors[error]}</p>}
+                  </div>
+                </div>
+
+                <div className="drawer__foot">
+                  <div className="drawer__total">
+                    <span>{t.pantry.subtotal}</span>
+                    <strong>RM {total}</strong>
+                  </div>
+                  <p>
+                    {details.fulfilment === 'delivery'
+                      ? t.pantry.deliveryNote
+                      : t.pantry.pickupNote}
+                  </p>
+                  <button type="button" className="btn btn--amber btn--full" onClick={review}>
+                    {t.pantry.reviewOrder} <Arrow />
+                  </button>
+                </div>
+              </>
+            )}
           </aside>
         </>,
         document.body,
@@ -702,11 +816,11 @@ export default function Pantry() {
       <section className="mini-cta">
         <div className="shell mini-cta__inner">
           <div>
-            <h2>Need a hand choosing?</h2>
-            <p>Tell us their age, weight and what they leave behind. We will keep it simple.</p>
+            <h2>{t.pantry.ctaTitle}</h2>
+            <p>{t.pantry.ctaBody}</p>
           </div>
           <Link to="/book" className="btn btn--amber">
-            Ask the studio <Arrow />
+            {t.pantry.ctaButton} <Arrow />
           </Link>
         </div>
       </section>

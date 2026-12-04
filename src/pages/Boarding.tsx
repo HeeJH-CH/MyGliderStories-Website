@@ -4,77 +4,75 @@ import { Sparkles } from '../components/Sparkles'
 import { Arrow, FaqList, SectionHead } from '../components/ui'
 import { boardingChecklist, boardingPerks, faqs, waLink } from '../data/content'
 import { asset } from '../lib/asset'
-
-const rates = [
-  {
-    label: 'Sugar glider · food provided',
-    detail: 'Private enclosure, two meals a day, evening photo or video',
-    price: 'RM 18',
-    unit: 'per glider / night',
-  },
-  {
-    label: 'Sugar glider · you bring their food',
-    detail: 'Same stay, their usual food and supplements',
-    price: 'RM 15',
-    unit: 'per glider / night',
-  },
-  {
-    label: 'Special care',
-    detail: 'Pregnancy, medication or a special diet',
-    price: 'Quoted',
-    unit: 'after we chat',
-  },
-  {
-    label: 'Bird boarding',
-    detail: 'Separate bird room, own lighting schedule',
-    price: 'Ask',
-    unit: 'quoted on request',
-  },
-]
-
-const hotelFaqs = faqs.filter((faq) => ['Do you board birds too?', 'Do I need to bring my cage?', 'How do I pay?', 'Do I need an appointment?'].includes(faq.q))
+import { useLang } from '../lib/i18n'
 
 export default function Boarding() {
+  const { t, say } = useLang()
+
+  const rates = [
+    { label: t.boarding.rate1, detail: t.boarding.rate1Detail, price: 'RM 18', unit: t.common.perNight },
+    { label: t.boarding.rate2, detail: t.boarding.rate2Detail, price: 'RM 15', unit: t.common.perNight },
+    {
+      label: t.boarding.rate3,
+      detail: t.boarding.rate3Detail,
+      price: t.boarding.quoted,
+      unit: t.boarding.afterChat,
+    },
+    {
+      label: t.boarding.rate4,
+      detail: t.boarding.rate4Detail,
+      price: t.boarding.ask,
+      unit: t.boarding.onRequest,
+    },
+  ]
+
+  const hotelFaqs = faqs
+    .filter((faq) => ['birds', 'cage', 'appointment', 'pay'].includes(faq.id))
+    .map((faq) => ({ q: say(faq.q), a: say(faq.a) }))
+
   return (
     <>
       <section className="page-hero page-hero--hotel">
         <div className="shell page-hero__split">
           <div className="page-hero__inner">
-          <Reveal as="p" className="eyebrow eyebrow--light" variant="fade">
-            <span className="eyebrow__dot" />
-            Hotel &amp; boarding · 2-night minimum
-          </Reveal>
-          <Reveal delay={60}>
-            <h1>
-              A quiet room
-              <br />
-              for the <em>night shift.</em>
-            </h1>
-          </Reveal>
-          <Reveal as="p" className="page-hero__lede" delay={140}>
-            Your glider sleeps through your flight, wakes up to fresh food, and gets a photo on your phone
-            before we lock up. Private enclosures, one family at a time.
-          </Reveal>
-          <Reveal className="page-hero__actions" delay={200}>
-            <Link to="/book?service=boarding" className="btn btn--amber">
-              Request a stay <Arrow />
-            </Link>
-            <a
-              className="btn btn--ghost"
-              href={waLink('Hi MyGliderStories! I need a boarding quote. Travel dates:')}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Ask for dates
-            </a>
+            <Reveal as="p" className="eyebrow eyebrow--light" variant="fade">
+              <span className="eyebrow__dot" />
+              {t.boarding.eyebrow}
+            </Reveal>
+            <Reveal delay={60}>
+              <h1>
+                {t.boarding.line1}
+                <br />
+                {t.boarding.line2} <em>{t.boarding.line3}</em>
+              </h1>
+            </Reveal>
+            <Reveal as="p" className="page-hero__lede" delay={140}>
+              {t.boarding.lede}
+            </Reveal>
+            <Reveal className="page-hero__actions" delay={200}>
+              <Link to="/book?service=hotel" className="btn btn--amber">
+                {t.boarding.request} <Arrow />
+              </Link>
+              <a
+                className="btn btn--ghost"
+                href={waLink('Hi MyGliderStories! I need a boarding quote. Travel dates:')}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t.boarding.askDates}
+              </a>
             </Reveal>
           </div>
           <Reveal as="figure" className="page-hero__media" variant="scale" delay={120}>
             <img
               src={asset('/images/glider-pouch.jpg')}
-              alt="A sugar glider peeking out of its fleece pouch, hanging on the bars of its own cage"
+              alt={say({
+                en: 'A sugar glider peeking out of its fleece pouch, hanging on the bars of its own cage',
+                ms: 'Sugar glider mengintai dari pouch fleece, bergantung pada jeriji kandangnya sendiri',
+                zh: '蜜袋鼯从绒布睡袋探出头，挂在自家笼子的铁枝上',
+              })}
             />
-            <figcaption>Her own cage, her own pouch — in a room kept quiet</figcaption>
+            <figcaption>{t.boarding.caption}</figcaption>
           </Reveal>
         </div>
         <Sparkles tone="white" count={6} />
@@ -83,22 +81,22 @@ export default function Boarding() {
       <section className="section hotel-perks">
         <div className="shell">
           <SectionHead
-            eyebrow="How a stay works"
+            eyebrow={t.boarding.perksEyebrow}
             title={
               <>
-                Small hotel,
+                {t.boarding.perksLine1}
                 <br />
-                serious <em>routine.</em>
+                {t.boarding.perksLine2} <em>{t.boarding.perksEm}</em>
               </>
             }
-            lede="No cages stacked in a corridor. No shared air with a grooming queue. Just a quiet room, a night-time schedule and a keeper who sends proof."
+            lede={t.boarding.perksLede}
           />
           <div className="hotel-perks__grid">
             {boardingPerks.map((perk, index) => (
-              <Reveal className="hotel-perk" key={perk.title} delay={index * 70}>
+              <Reveal className="hotel-perk" key={say(perk.title)} delay={index * 70}>
                 <span className="hotel-perk__num">0{index + 1}</span>
-                <h3>{perk.title}</h3>
-                <p>{perk.body}</p>
+                <h3>{say(perk.title)}</h3>
+                <p>{say(perk.body)}</p>
               </Reveal>
             ))}
           </div>
@@ -110,29 +108,26 @@ export default function Boarding() {
           <div className="hotel-update__copy">
             <p className="eyebrow">
               <span className="eyebrow__dot" />
-              Every evening
+              {t.boarding.updateEyebrow}
             </p>
             <h2>
-              Proof, not
+              {t.boarding.updateLine1}
               <br />
-              <em>promises.</em>
+              <em>{t.boarding.updateEm}</em>
             </h2>
-            <p>
-              At around 9pm — once the room is fed, watered and checked — a message lands on your phone.
-              A photo, a line about appetite, and anything we noticed. If something worries us, we call.
-            </p>
+            <p>{t.boarding.updateBody}</p>
             <ul className="tick-list">
               <li>
                 <span aria-hidden="true">✦</span>
-                Weight logged on arrival and departure
+                {t.boarding.update1}
               </li>
               <li>
                 <span aria-hidden="true">✦</span>
-                Supplements and medication followed to your notes
+                {t.boarding.update2}
               </li>
               <li>
                 <span aria-hidden="true">✦</span>
-                Same keeper for the whole stay wherever possible
+                {t.boarding.update3}
               </li>
             </ul>
           </div>
@@ -146,20 +141,20 @@ export default function Boarding() {
               <div className="phone__thread">
                 <div className="bubble bubble--in">
                   <span className="bubble__name">MyGliderStories</span>
-                  <p>Night 3 — both ate everything. Milo did 40 laps on the wheel. Video below 🎥</p>
+                  <p>{t.boarding.bubble1}</p>
                   <span className="bubble__time">9:04 pm</span>
                 </div>
                 <div className="bubble bubble--out">
-                  <p>Thank you! He looks so happy. See you Sunday.</p>
+                  <p>{t.boarding.bubble2}</p>
                   <span className="bubble__time">9:11 pm</span>
                 </div>
                 <div className="bubble bubble--in">
-                  <p>Sunday 6pm works. We will have their pouch packed and ready. 🐿️</p>
+                  <p>{t.boarding.bubble3}</p>
                   <span className="bubble__time">9:12 pm</span>
                 </div>
               </div>
             </div>
-            <span className="hotel-update__caption">An actual nightly update · sample</span>
+            <span className="hotel-update__caption">{t.boarding.updateCaption}</span>
           </Reveal>
         </div>
       </section>
@@ -167,15 +162,15 @@ export default function Boarding() {
       <section className="section hotel-rates">
         <div className="shell">
           <SectionHead
-            eyebrow="Rates"
+            eyebrow={t.boarding.ratesEyebrow}
             title={
               <>
-                Simple rates,
+                {t.boarding.ratesLine1}
                 <br />
-                <em>no surprises.</em>
+                <em>{t.boarding.ratesEm}</em>
               </>
             }
-            lede="Rates are per night with a two-night minimum. Food is included at RM 18; bring their own food and the night is RM 15. Two meals a day, air conditioning and a video update are always included."
+            lede={t.boarding.ratesLede}
           />
           <div className="rate-table">
             {rates.map((rate, index) => (
@@ -191,36 +186,41 @@ export default function Boarding() {
               </Reveal>
             ))}
           </div>
-          <p className="rate-note">
-            Long stays: 10 nights or more, ask about the weekly rate. Peak holidays are booked early — a
-            deposit holds your dates.
-          </p>
+          <p className="rate-note">{t.boarding.rateNote}</p>
         </div>
       </section>
 
       <section className="section hotel-checklist">
         <div className="shell hotel-checklist__grid">
           <Reveal className="hotel-checklist__media" variant="left">
-            <img src={asset('/images/bonding-pouch.jpg')} alt="A sugar glider curled inside a red mesh travel pouch" loading="lazy" />
-            <div className="hotel-checklist__tag">Bring the smelly pouch. It helps.</div>
+            <img
+              src={asset('/images/bonding-pouch.jpg')}
+              alt={say({
+                en: 'A sugar glider curled inside a red mesh travel pouch',
+                ms: 'Sugar glider bergulung dalam pouch perjalanan mesh merah',
+                zh: '蜜袋鼯蜷在红色网布外出袋里',
+              })}
+              loading="lazy"
+            />
+            <div className="hotel-checklist__tag">{t.boarding.checklistTag}</div>
           </Reveal>
           <div>
             <p className="eyebrow">
               <span className="eyebrow__dot" />
-              Packing list
+              {t.boarding.checklistEyebrow}
             </p>
-            <h2>What to bring</h2>
+            <h2>{t.boarding.checklistTitle}</h2>
             <ol className="packing">
               {boardingChecklist.map((item, index) => (
-                <li key={item}>
+                <li key={say(item)}>
                   <span>0{index + 1}</span>
-                  {item}
+                  {say(item)}
                 </li>
               ))}
             </ol>
             <div className="hotel-checklist__actions">
-              <Link to="/book?service=boarding" className="btn btn--amber">
-                Request a stay <Arrow />
+              <Link to="/book?service=hotel" className="btn btn--amber">
+                {t.boarding.request} <Arrow />
               </Link>
               <a
                 className="text-link"
@@ -228,7 +228,7 @@ export default function Boarding() {
                 target="_blank"
                 rel="noreferrer"
               >
-                Ask before you book
+                {t.boarding.askBefore}
               </a>
             </div>
           </div>
@@ -238,12 +238,9 @@ export default function Boarding() {
       <section className="section faq-section faq-section--cream">
         <div className="shell faq-section__grid">
           <div className="faq-section__intro">
-            <SectionHead
-              eyebrow="Hotel questions"
-              title="The details owners ask about."
-            />
+            <SectionHead eyebrow={t.boarding.faqEyebrow} title={t.boarding.faqTitle} />
             <Link to="/services#faq" className="text-link">
-              All care questions <Arrow />
+              {t.boarding.allFaq} <Arrow />
             </Link>
           </div>
           <FaqList items={hotelFaqs} />

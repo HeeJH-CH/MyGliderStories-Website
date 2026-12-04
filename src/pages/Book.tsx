@@ -4,6 +4,7 @@ import { Reveal } from '../components/Reveal'
 import { Sparkles } from '../components/Sparkles'
 import { Arrow } from '../components/ui'
 import { BRAND, waLink } from '../data/content'
+import { useLang } from '../lib/i18n'
 import {
   HOTEL_SERVICE,
   addDays,
@@ -18,15 +19,17 @@ import {
   today as todayIso,
   validateBooking,
   type BookingForm,
+  type BookingProblem,
 } from '../lib/booking'
 
 export default function Book() {
+  const { t, say } = useLang()
   const [params] = useSearchParams()
   const [form, setForm] = useState<BookingForm>(() => ({
     ...emptyBooking,
     service: params.get('service') === 'boarding' ? HOTEL_SERVICE : emptyBooking.service,
   }))
-  const [error, setError] = useState('')
+  const [error, setError] = useState<BookingProblem>('')
   const [sent, setSent] = useState(false)
   const [copied, setCopied] = useState(false)
 
@@ -38,18 +41,31 @@ export default function Book() {
   const nights = hotel ? stayNights(form) : 0
   const estimate = hotel ? stayEstimate(form) : 0
   const checkOutMin = addDays(form.checkIn || minDate, 2)
+
   const heading = hotel
-    ? 'Hotel stay request'
+    ? t.book.headingHotel
     : appointment
-      ? 'Appointment request'
+      ? t.book.headingAppointment
       : pantry
-        ? 'Pantry order'
-        : 'Message the studio'
+        ? t.book.headingPantry
+        : t.book.headingOther
   const action = hotel
-    ? 'Send stay request on WhatsApp'
+    ? t.book.actionHotel
     : appointment
-      ? 'Send request on WhatsApp'
-      : 'Send on WhatsApp'
+      ? t.book.actionAppointment
+      : t.book.actionOther
+  const formLede = hotel
+    ? t.book.formHotel
+    : appointment
+      ? t.book.formAppointment
+      : pantry
+        ? t.book.formPantry
+        : t.book.formOther
+  const sentBody = hotel
+    ? t.book.sentBodyHotel
+    : appointment
+      ? t.book.sentBodyAppointment
+      : t.book.sentBodyOther
 
   useEffect(() => {
     if (!copied) return
@@ -62,7 +78,7 @@ export default function Book() {
   const update =
     (key: keyof BookingForm) =>
     (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-      setForm((current) => ({ ...current, [key]: event.target.value }))
+      setForm((current) => ({ ...current, [key]: event.target.value }) as BookingForm)
       setError('')
     }
 
@@ -92,18 +108,17 @@ export default function Book() {
       <section className="page-hero page-hero--book">
         <div className="shell page-hero__inner">
           <Reveal as="p" className="eyebrow" variant="fade">
-            <span className="eyebrow__dot" /> Appointments · Confirmed by WhatsApp
+            <span className="eyebrow__dot" /> {t.book.eyebrow}
           </Reveal>
           <Reveal delay={60}>
             <h1>
-              Let's find them
-              <br />a quiet <em>slot.</em>
+              {t.book.line1}
+              <br />
+              {t.book.line2} <em>{t.book.line3}</em>
             </h1>
           </Reveal>
           <Reveal as="p" className="page-hero__lede" delay={140}>
-            Tell us what they need and when you are free. For hotel stays, add the check-in and check-out
-            dates and how many gliders are coming. Nothing is paid here — the request goes straight to
-            WhatsApp, where we confirm the date, the stay and the rate.
+            {t.book.lede}
           </Reveal>
         </div>
         <Sparkles count={6} />
@@ -113,34 +128,38 @@ export default function Book() {
         <div className="shell book__grid">
           <aside className="book__aside">
             <div className="info-card info-card--amber">
-              <h3>Fastest way to reach us</h3>
-              <p>A real person replies, usually within a few hours during opening hours.</p>
-              <a href={waLink('Hi MyGliderStories! I would like to book an appointment.')} target="_blank" rel="noreferrer">
+              <h3>{t.book.fastest}</h3>
+              <p>{t.book.fastestBody}</p>
+              <a
+                href={waLink('Hi MyGliderStories! I would like to book an appointment.')}
+                target="_blank"
+                rel="noreferrer"
+              >
                 WhatsApp {BRAND.whatsappDisplay} <Arrow />
               </a>
             </div>
 
             <div className="info-card">
-              <h3>Opening hours</h3>
-              <p>{BRAND.hours}</p>
+              <h3>{t.book.hours}</h3>
+              <p>{say(BRAND.hours)}</p>
               <p>{BRAND.address}</p>
               <a href={BRAND.mapsUrl} target="_blank" rel="noreferrer">
-                Open in Google Maps <Arrow />
+                {t.common.openMaps} <Arrow />
               </a>
               <ul>
-                <li>Appointments only — no walk-ins</li>
-                <li>Grooming: about 20 minutes</li>
-                <li>Hotel: 2-night minimum, dates confirmed on WhatsApp</li>
+                <li>{t.services.meta1}</li>
+                <li>{say(serviceOptions[1].label)}</li>
+                <li>{t.boarding.eyebrow}</li>
               </ul>
             </div>
 
             <div className="info-card">
-              <h3>What happens next</h3>
+              <h3>{t.book.next}</h3>
               <ul>
-                <li>Your details open in WhatsApp, ready to send</li>
-                <li>We reply there to confirm the date, the stay and the rate</li>
-                <li>We send parking notes and the studio gate code</li>
-                <li>Bring their pouch — it helps them settle</li>
+                <li>{t.book.next1}</li>
+                <li>{t.book.next2}</li>
+                <li>{t.book.next3}</li>
+                <li>{t.book.next4}</li>
               </ul>
             </div>
           </aside>
@@ -150,23 +169,18 @@ export default function Book() {
               <span className="sent__mark" aria-hidden="true">
                 ✓
               </span>
-              <h2>One last step on WhatsApp.</h2>
-              <p>
-                WhatsApp should have opened with your details ready to send. Send it to{' '}
-                {BRAND.whatsappDisplay} and we will reply{' '}
-                {hotel ? 'to confirm availability for your dates' : appointment ? 'to confirm your slot' : 'in the chat'}.
-                If nothing opened, copy the message below.
-              </p>
+              <h2>{t.book.sentTitle}</h2>
+              <p>{sentBody}</p>
               <div className="sent__preview">{message}</div>
               <div className="sent__actions">
                 <a className="btn btn--amber" href={waLink(message)} target="_blank" rel="noreferrer">
-                  Open WhatsApp <Arrow />
+                  {t.common.openWhatsApp} <Arrow />
                 </a>
                 <button type="button" className="btn btn--outline-dark" onClick={copy}>
-                  {copied ? 'Copied ✓' : 'Copy message'}
+                  {copied ? t.common.copied : t.common.copyMessage}
                 </button>
                 <button type="button" className="text-link" onClick={() => setSent(false)}>
-                  Edit details
+                  {t.common.editDetails}
                 </button>
               </div>
             </div>
@@ -174,41 +188,54 @@ export default function Book() {
             <form className="book__form" onSubmit={submit} noValidate>
               <div className="form-head">
                 <h2>{heading}</h2>
-                <p>
-                  {hotel
-                    ? 'Tell us the dates, how many gliders are staying and who is eating what. We confirm availability on WhatsApp — no online payment.'
-                    : appointment
-                      ? 'Choose a day and a window, and add as much detail as you like. We confirm the slot on WhatsApp.'
-                      : pantry
-                        ? 'Pantry food is priced per tub and pack, so it is ordered from the pantry rather than booked here. Build the list there and send it in one message.'
-                        : 'Tell us what you need and we will reply on WhatsApp. No appointment is booked by this form.'}
-                </p>
+                <p>{formLede}</p>
               </div>
 
               <div className="form-grid">
                 <div className="field">
-                  <label htmlFor="name">Your name *</label>
-                  <input id="name" name="name" value={form.name} onChange={update('name')} placeholder="Aisyah" autoComplete="name" required />
+                  <label htmlFor="name">{t.book.name} *</label>
+                  <input
+                    id="name"
+                    name="name"
+                    value={form.name}
+                    onChange={update('name')}
+                    placeholder={t.quick.namePlaceholder}
+                    autoComplete="name"
+                    required
+                  />
                 </div>
                 <div className="field">
-                  <label htmlFor="service">What do you need?</label>
+                  <label htmlFor="service">{t.book.service}</label>
                   <select id="service" name="service" value={form.service} onChange={update('service')}>
                     {serviceOptions.map((option) => (
-                      <option key={option}>{option}</option>
+                      <option key={option.id} value={option.id}>
+                        {say(option.label)}
+                      </option>
                     ))}
                   </select>
                 </div>
                 {(hotel || appointment) && (
                   <div className="field">
-                    <label htmlFor="gliders">{hotel ? 'How many gliders staying? *' : 'How many gliders?'}</label>
-                    <input id="gliders" name="gliders" type="number" min="1" max="12" value={form.gliders} onChange={update('gliders')} required={hotel} />
+                    <label htmlFor="gliders">
+                      {hotel ? `${t.book.glidersHotel} *` : t.book.gliders}
+                    </label>
+                    <input
+                      id="gliders"
+                      name="gliders"
+                      type="number"
+                      min="1"
+                      max="12"
+                      value={form.gliders}
+                      onChange={update('gliders')}
+                      required={hotel}
+                    />
                   </div>
                 )}
 
                 {hotel ? (
                   <>
                     <div className="field">
-                      <label htmlFor="checkin">Check-in date *</label>
+                      <label htmlFor="checkin">{t.book.checkIn} *</label>
                       <input
                         id="checkin"
                         name="checkin"
@@ -220,7 +247,7 @@ export default function Book() {
                       />
                     </div>
                     <div className="field">
-                      <label htmlFor="checkout">Check-out date *</label>
+                      <label htmlFor="checkout">{t.book.checkOut} *</label>
                       <input
                         id="checkout"
                         name="checkout"
@@ -232,21 +259,21 @@ export default function Book() {
                       />
                     </div>
                     <div className="field">
-                      <label htmlFor="time">Drop-off time</label>
+                      <label htmlFor="time">{t.book.dropOff}</label>
                       <select id="time" name="time" value={form.time} onChange={update('time')}>
                         {timeSlots.map((slot) => (
                           <option key={slot.value} value={slot.value}>
-                            {slot.label}
+                            {say(slot.label)}
                           </option>
                         ))}
                       </select>
                     </div>
                     <div className="field">
-                      <label htmlFor="food">Their food</label>
+                      <label htmlFor="food">{t.book.food}</label>
                       <select id="food" name="food" value={form.food} onChange={update('food')}>
                         {foodOptions.map((option) => (
                           <option key={option.value} value={option.value}>
-                            {option.label}
+                            {say(option.label)}
                           </option>
                         ))}
                       </select>
@@ -255,18 +282,21 @@ export default function Book() {
                       <div className="stay-summary" aria-live="polite">
                         {nights > 0 ? (
                           <>
-                            <span>Your stay</span>
+                            <span>{t.book.stay}</span>
                             <strong>
-                              {nights} night{nights === 1 ? '' : 's'} · {form.gliders || '1'} glider
-                              {Number(form.gliders) === 1 ? '' : 's'}
+                              {nights} {nights === 1 ? t.book.staySummary : t.book.nights} ·{' '}
+                              {form.gliders || '1'}{' '}
+                              {Number(form.gliders) === 1 ? t.book.glider : t.book.glidersWord}
                             </strong>
-                            <em>Estimated RM {estimate} — we confirm the final rate on WhatsApp</em>
+                            <em>
+                              {t.book.estimate} RM {estimate} — {t.book.confirmRate}
+                            </em>
                           </>
                         ) : (
                           <>
-                            <span>Your stay</span>
-                            <strong>Choose a check-in and check-out date</strong>
-                            <em>Two-night minimum. The estimate appears here once the dates are set.</em>
+                            <span>{t.book.stay}</span>
+                            <strong>{t.book.chooseDates}</strong>
+                            <em>{t.book.twoNightNote}</em>
                           </>
                         )}
                       </div>
@@ -275,15 +305,23 @@ export default function Book() {
                 ) : appointment ? (
                   <>
                     <div className="field">
-                      <label htmlFor="date">Preferred date *</label>
-                      <input id="date" name="date" type="date" min={minDate} value={form.date} onChange={update('date')} required />
+                      <label htmlFor="date">{t.book.preferredDate} *</label>
+                      <input
+                        id="date"
+                        name="date"
+                        type="date"
+                        min={minDate}
+                        value={form.date}
+                        onChange={update('date')}
+                        required
+                      />
                     </div>
                     <div className="field">
-                      <label htmlFor="time">Preferred time</label>
+                      <label htmlFor="time">{t.book.preferredTime}</label>
                       <select id="time" name="time" value={form.time} onChange={update('time')}>
                         {timeSlots.map((slot) => (
                           <option key={slot.value} value={slot.value}>
-                            {slot.label}
+                            {say(slot.label)}
                           </option>
                         ))}
                       </select>
@@ -292,13 +330,12 @@ export default function Book() {
                 ) : pantry ? (
                   <div className="field field--full">
                     <div className="stay-summary">
-                      <span>Pantry orders</span>
-                      <strong>Order the food from the pantry instead.</strong>
+                      <span>{t.book.pantryNoteTitle}</span>
+                      <strong>{t.book.pantryNote}</strong>
                       <em>
-                        Pick your tubs and packs, choose pickup or delivery, and send the finished order
-                        in one message.{' '}
+                        {t.book.pantryNoteBody}{' '}
                         <Link to="/pantry" className="text-link">
-                          Open the pantry <Arrow />
+                          {t.book.openPantry} <Arrow />
                         </Link>
                       </em>
                     </div>
@@ -306,32 +343,25 @@ export default function Book() {
                 ) : null}
 
                 <div className="field field--full">
-                  <label htmlFor="notes">Remarks</label>
+                  <label htmlFor="notes">{t.book.notes}</label>
                   <textarea
                     id="notes"
                     name="notes"
                     value={form.notes}
                     onChange={update('notes')}
-                    placeholder={
-                      hotel
-                        ? 'Their names, cage size, medication, flight dates…'
-                        : 'Their names, age, diet, nervous around new people, travelling dates…'
-                    }
+                    placeholder={hotel ? t.book.notesHotel : t.book.notesOther}
                     rows={4}
                   />
                 </div>
               </div>
 
-              {error && <p className="form-error">{error}</p>}
+              {error && <p className="form-error">{t.errors[error]}</p>}
 
               <div className="form-foot">
                 <button type="submit" className="btn btn--amber">
                   {action} <Arrow />
                 </button>
-                <p>
-                  Opens WhatsApp with your details filled in. Nothing is booked or charged here — we
-                  confirm everything in the chat.
-                </p>
+                <p>{t.book.formFoot}</p>
               </div>
             </form>
           )}
@@ -341,11 +371,16 @@ export default function Book() {
       <section className="mini-cta">
         <div className="shell mini-cta__inner">
           <div>
-            <h2>Not ready to book?</h2>
-            <p>Send a photo and a question instead. Advice is free, and we will tell you honestly if you need a vet.</p>
+            <h2>{t.book.ctaTitle}</h2>
+            <p>{t.book.ctaBody}</p>
           </div>
-          <a className="btn" href={waLink('Hi MyGliderStories! I have a question about my glider.')} target="_blank" rel="noreferrer">
-            Message us <Arrow />
+          <a
+            className="btn"
+            href={waLink('Hi MyGliderStories! I have a question about my glider.')}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t.book.ctaButton} <Arrow />
           </a>
         </div>
       </section>

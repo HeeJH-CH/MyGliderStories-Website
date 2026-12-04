@@ -11,36 +11,39 @@ import { Arrow, FaqList, SectionHead } from '../components/ui'
 import { BRAND, boardingPerks, careSteps, faqs, services, testimonials, waLink } from '../data/content'
 import { scrollToId } from '../lib/hooks'
 import { asset } from '../lib/asset'
-
-const chapters: Chapter[] = [
-  { id: 'top', label: 'Studio' },
-  { id: 'intro', label: 'Why us' },
-  { id: 'care', label: 'Care' },
-  { id: 'visit', label: 'A visit' },
-  { id: 'hotel', label: 'Hotel' },
-  { id: 'notes', label: 'Kind words' },
-  { id: 'faq', label: 'FAQ' },
-  { id: 'book', label: 'Book' },
-]
-
-const marqueeItems = [
-  'Gentle nail trims',
-  'Pantry restocked weekly',
-  'Overnight boarding',
-  'Nightly photo updates',
-  'One family at a time',
-  'Birds welcome',
-  'Taman Klang Utama · Klang',
-]
-
-const stats = [
-  { value: BRAND.followers, label: 'Glider parents following' },
-  { value: '14+', label: 'Years keeping sugar gliders' },
-  { value: 'RM 12', label: 'Nail cutting, per glider' },
-  { value: '1', label: 'Family in the studio at a time' },
-]
+import { tx, useLang } from '../lib/i18n'
 
 export default function Home() {
+  const { t, say } = useLang()
+
+  const chapters: Chapter[] = [
+    { id: 'top', label: say(tx('Studio', 'Studio', '工作室')) },
+    { id: 'intro', label: say(tx('Why us', 'Mengapa kami', '为什么选我们')) },
+    { id: 'care', label: t.nav.care },
+    { id: 'visit', label: say(tx('A visit', 'Lawatan', '一次到访')) },
+    { id: 'hotel', label: t.nav.hotel },
+    { id: 'notes', label: say(tx('Kind words', 'Kata baik', '好评')) },
+    { id: 'faq', label: 'FAQ' },
+    { id: 'book', label: t.nav.book },
+  ]
+
+  const marqueeItems = [
+    t.home.m1,
+    t.home.m2,
+    t.home.m3,
+    t.home.m4,
+    t.home.m5,
+    t.home.m6,
+    t.home.m7,
+    t.home.m8,
+  ]
+
+  const stats = [
+    { value: BRAND.followers, label: t.home.stat1 },
+    { value: '14+', label: t.home.stat2 },
+    { value: 'RM 12', label: t.home.stat3 },
+    { value: '1', label: t.home.stat4 },
+  ]
 
   return (
     <div className="home-snap">
@@ -54,31 +57,28 @@ export default function Home() {
           <Reveal as="div" className="hero__top" variant="blur">
             <p className="eyebrow eyebrow--light">
               <span className="eyebrow__dot" />
-              Klang, Selangor · Appointment only
+              {t.home.eyebrow}
             </p>
-            <span className="hero__est">{BRAND.followers} glider parents · since 2019</span>
+            <span className="hero__est">{t.home.est.replace('{n}', BRAND.followers)}</span>
           </Reveal>
 
           <div className="hero__title-block">
             <h1 className="hero__title">
               <span className="hero__line">
-                <span>Small paws,</span>
+                <span>{t.home.heroLine1}</span>
               </span>
               <span className="hero__line">
                 <span>
-                  big <em>stories.</em>
+                  {t.home.heroLine2} <em>{t.home.heroEm}</em>
                 </span>
               </span>
             </h1>
             <Reveal className="hero__copy" delay={180}>
-              <p className="hero__lede">
-                Gentle nail trims, food made for a nocturnal appetite, and a quiet hotel for the nights
-                you are away — one family in the studio at a time.
-              </p>
+              <p className="hero__lede">{t.home.heroLede}</p>
               <div className="hero__actions">
                 <Magnetic>
                   <button type="button" className="btn btn--amber" onClick={openQuickBook}>
-                    Book an appointment <Arrow />
+                    {t.common.bookAppointment} <Arrow />
                   </button>
                 </Magnetic>
                 <Magnetic strength={7}>
@@ -88,22 +88,22 @@ export default function Home() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Order from the pantry
+                    {t.home.heroOrder}
                   </a>
                 </Magnetic>
               </div>
               <ul className="hero__facts">
                 <li>
                   <strong>14+</strong>
-                  years with gliders
+                  {t.home.factYears}
                 </li>
                 <li>
                   <strong>7</strong>
-                  living in the studio
+                  {t.home.factSeven}
                 </li>
                 <li>
                   <strong>1</strong>
-                  family at a time
+                  {t.home.factOne}
                 </li>
               </ul>
             </Reveal>
@@ -113,17 +113,29 @@ export default function Home() {
             <figure className="hero__photo">
               <img
                 src={asset('/images/glider-hand.jpg')}
-                alt="One of our sugar gliders sitting on an open hand, tail curled around the palm"
+                alt={say(
+                  tx(
+                    'One of our sugar gliders sitting on an open hand, tail curled around the palm',
+                    'Seekor sugar glider kami duduk di atas tapak tangan terbuka, ekor bergulung di telapak',
+                    '我们的一只蜜袋鼯坐在张开的手上，尾巴卷着手心',
+                  ),
+                )}
               />
               <figcaption>
-                <span>Handled every day</span>
-                never rushed, never scruffed
+                <span>{t.home.photoCaption}</span>
+                {t.home.photoCaptionSub}
               </figcaption>
             </figure>
             <figure className="hero__inset">
               <img
                 src={asset('/images/glider-portrait.jpg')}
-                alt="Close-up of a sugar glider's face, dark eye mask and pink nose"
+                alt={say(
+                  tx(
+                    "Close-up of a sugar glider's face, dark eye mask and pink nose",
+                    'Gambar dekat muka sugar glider, topeng mata gelap dan hidung merah jambu',
+                    '蜜袋鼯脸部特写，深色眼罩与粉色鼻子',
+                  ),
+                )}
               />
             </figure>
           </Reveal>
@@ -131,12 +143,12 @@ export default function Home() {
 
         <div className="hero__bar">
           <div className="shell hero__bar-inner">
-            <span>Nail trims</span>
-            <span>Food &amp; snacks</span>
-            <span>Hotel &amp; boarding</span>
-            <span>Birds welcome</span>
+            <span>{t.home.barNails}</span>
+            <span>{t.home.barFood}</span>
+            <span>{t.home.barHotel}</span>
+            <span>{t.home.barBirds}</span>
             <button type="button" className="hero__scroll" onClick={() => scrollToId('care')}>
-              Explore the studio <Arrow />
+              {t.home.explore} <Arrow />
             </button>
           </div>
         </div>
@@ -144,7 +156,7 @@ export default function Home() {
 
       <Marquee items={marqueeItems} />
 
-      <section className="stats-band" aria-label="The studio in numbers">
+      <section className="stats-band" aria-label={t.home.statsLabel}>
         <div className="shell stats-band__grid">
           {stats.map((stat) => (
             <Reveal className="stat" key={stat.label}>
@@ -159,50 +171,56 @@ export default function Home() {
 
       <section id="intro" className="section intro">
         <div className="shell intro__grid">
-                      <Reveal className="intro__media" variant="scale">
+          <Reveal className="intro__media" variant="scale">
             <div className="intro__panel">
               <img className="intro__panel-mark" src={asset('/logo-glider.png')} alt="" loading="lazy" />
-              <blockquote>No sedation.<br />No scruffing.<br />No rush.</blockquote>
-              <span className="intro__panel-note">The promise behind every appointment</span>
+              <blockquote>
+                {t.home.quote1}
+                <br />
+                {t.home.quote2}
+                <br />
+                {t.home.quote3}
+              </blockquote>
+              <span className="intro__panel-note">{t.home.quoteNote}</span>
             </div>
           </Reveal>
 
           <div className="intro__copy">
             <SectionHead
-              eyebrow="Why a studio, not a counter"
+              eyebrow={t.home.introEyebrow}
               title={
                 <>
-                  Care that starts where the <em>pet shop ends.</em>
+                  {t.home.introLine1} <em>{t.home.introEm}</em>
                 </>
               }
-              lede="Most gliders meet a bright table, a queue of other animals and hands they have never met. We built the opposite: one appointment at a time, dim lights, warm towels, and a keeper who knows their name."
+              lede={t.home.introLede}
             />
             <Reveal className="intro__list" delay={120}>
               <div className="mini-row">
                 <span className="mini-row__num">01</span>
                 <div>
-                  <h3>One family at a time</h3>
-                  <p>The studio is closed to walk-ins, so your glider never waits behind a barking dog.</p>
+                  <h3>{t.home.mini1}</h3>
+                  <p>{t.home.mini1Body}</p>
                 </div>
               </div>
               <div className="mini-row">
                 <span className="mini-row__num">02</span>
                 <div>
-                  <h3>Notes that travel</h3>
-                  <p>Weight, nails and appetite are logged for every visit — a small history of a small animal.</p>
+                  <h3>{t.home.mini2}</h3>
+                  <p>{t.home.mini2Body}</p>
                 </div>
               </div>
               <div className="mini-row">
                 <span className="mini-row__num">03</span>
                 <div>
-                  <h3>Food we would feed our own</h3>
-                  <p>Small batches, clear labels, and honest advice when something is out of stock.</p>
+                  <h3>{t.home.mini3}</h3>
+                  <p>{t.home.mini3Body}</p>
                 </div>
               </div>
             </Reveal>
             <Reveal delay={180}>
               <Link to="/story" className="text-link">
-                Read our story <Arrow />
+                {t.common.readStory} <Arrow />
               </Link>
             </Reveal>
           </div>
@@ -212,17 +230,17 @@ export default function Home() {
       <section id="care" className="section services">
         <div className="shell">
           <SectionHead
-            eyebrow="What we do"
+            eyebrow={t.home.careEyebrow}
             title={
               <>
-                Four things,
+                {t.home.careLine1}
                 <br />
-                done <em>properly.</em>
+                {t.home.careLine2} <em>{t.home.careEm}</em>
               </>
             }
             action={
               <Link to="/services" className="btn btn--outline-dark">
-                Care details &amp; rates <Arrow />
+                {t.home.careAction} <Arrow />
               </Link>
             }
           />
@@ -233,24 +251,28 @@ export default function Home() {
                 <TiltCard className="service-card-wrap">
                   <article className={`service-card service-card--${service.tone}`}>
                     <div className="service-card__media">
-                      <img src={service.image} alt={service.imageAlt} loading="lazy" />
+                      <img src={service.image} alt={say(service.imageAlt)} loading="lazy" />
                       <span className="service-card__index">0{index + 1}</span>
                     </div>
                     <div className="service-card__body">
-                      <p className="service-card__tag">{service.tagline}</p>
-                      <h3>{service.name}</h3>
-                      <p className="service-card__desc">{service.description}</p>
+                      <p className="service-card__tag">{say(service.tagline)}</p>
+                      <h3>{say(service.name)}</h3>
+                      <p className="service-card__desc">{say(service.description)}</p>
                       <ul className="service-card__list">
                         {service.includes.slice(0, 3).map((item) => (
-                          <li key={item}>{item}</li>
+                          <li key={say(item)}>{say(item)}</li>
                         ))}
                       </ul>
                       <div className="service-card__foot">
                         <div>
                           <strong>{service.price}</strong>
-                          <span>{service.unit}</span>
+                          <span>{say(service.unit)}</span>
                         </div>
-                        <Link to="/book" className="round-link" aria-label={`Book ${service.name}`}>
+                        <Link
+                          to="/book"
+                          className="round-link"
+                          aria-label={`${t.common.bookSlot}: ${say(service.name)}`}
+                        >
                           <Arrow />
                         </Link>
                       </div>
@@ -269,34 +291,42 @@ export default function Home() {
             <div className="care-story__orb" aria-hidden="true" />
             <p className="eyebrow">
               <span className="eyebrow__dot" />
-              A visit, in three parts
+              {t.home.visitEyebrow}
             </p>
             <h2>
-              Twenty minutes of <em>their</em> time.
+              {t.home.visitLine1} <em>{t.home.visitEm}</em>
+              {t.home.visitLine2}
             </h2>
-            <p className="care-story__lede">
-              A trim is a tiny thing. The way it is done is everything — so here is exactly what happens
-              between your hello and your goodbye.
-            </p>
+            <p className="care-story__lede">{t.home.visitLede}</p>
             <div className="care-story__photo">
-              <img src={asset('/images/hero-glider-wide.jpg')} alt="A sugar glider lying along a branch, its dark dorsal stripe and eye mask clear in the low light" loading="lazy" />
+              <img
+                src={asset('/images/hero-glider-wide.jpg')}
+                alt={say(
+                  tx(
+                    'A sugar glider lying along a branch, its dark dorsal stripe and eye mask clear in the low light',
+                    'Sugar glider berbaring di atas dahan, jalur belakang gelap dan topeng mata jelas dalam cahaya malap',
+                    '蜜袋鼯趴在树枝上，昏暗光线里可见深色背纹与眼罩',
+                  ),
+                )}
+                loading="lazy"
+              />
             </div>
-            <span className="care-story__caption">One paw at a time, on their terms</span>
+            <span className="care-story__caption">{t.home.visitCaption}</span>
           </div>
 
           <div className="care-story__steps">
             {careSteps.map((step) => (
               <Reveal key={step.numeral} as="article" className="care-step" variant="up">
                 <span className="care-step__numeral">{step.numeral}</span>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
+                <h3>{say(step.title)}</h3>
+                <p>{say(step.body)}</p>
                 <span className="care-step__line" aria-hidden="true" />
               </Reveal>
             ))}
             <Reveal className="care-story__cta" delay={80}>
-              <p>Nervous glider? Tell us before you arrive — we will book the quietest slot of the day.</p>
+              <p>{t.home.visitCta}</p>
               <Link to="/book" className="btn btn--amber">
-                Book a grooming slot <Arrow />
+                {t.home.visitButton} <Arrow />
               </Link>
             </Reveal>
           </div>
@@ -309,29 +339,25 @@ export default function Home() {
             <div className="hotel-teaser__copy">
               <p className="eyebrow eyebrow--light">
                 <span className="eyebrow__dot" />
-                Hotel &amp; boarding
+                {t.home.hotelEyebrow}
               </p>
               <h2>
-                A soft landing
+                {t.home.hotelLine1}
                 <br />
-                while you <em>travel.</em>
+                {t.home.hotelLine2} <em>{t.home.hotelEm}</em>
               </h2>
-              <p>
-                Nine nights or one, they keep their routine: fresh food at dusk, nightly playtime, and a
-                photo on your phone before we lock up. Enclosures are private, cleaned twice a day, and set
-                away from the grooming room.
-              </p>
+              <p>{t.home.hotelLede}</p>
               <div className="hotel-teaser__perks">
                 {boardingPerks.map((perk) => (
-                  <div key={perk.title}>
-                    <h3>{perk.title}</h3>
-                    <p>{perk.body}</p>
+                  <div key={say(perk.title)}>
+                    <h3>{say(perk.title)}</h3>
+                    <p>{say(perk.body)}</p>
                   </div>
                 ))}
               </div>
               <div className="hotel-teaser__actions">
                 <Link to="/boarding" className="btn btn--cream">
-                  See the hotel <Arrow />
+                  {t.home.hotelCta} <Arrow />
                 </Link>
                 <a
                   className="hotel-teaser__rate"
@@ -339,17 +365,27 @@ export default function Home() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  from <strong>RM 18</strong> / glider / night
+                  {t.common.from} <strong>RM 18</strong> {t.home.hotelRate}
                 </a>
               </div>
             </div>
             <div className="hotel-teaser__media">
-              <img src={asset('/images/bonding-pouch.jpg')} alt="A sugar glider curled inside a red mesh travel pouch" loading="lazy" />
+              <img
+                src={asset('/images/bonding-pouch.jpg')}
+                alt={say(
+                  tx(
+                    'A sugar glider curled inside a red mesh travel pouch',
+                    'Sugar glider bergulung dalam pouch perjalanan mesh merah',
+                    '蜜袋鼯蜷在红色网布外出袋里',
+                  ),
+                )}
+                loading="lazy"
+              />
               <div className="hotel-teaser__note">
                 <span className="hotel-teaser__note-dot" />
                 <div>
-                  <strong>Tonight at the hotel</strong>
-                  <p>“Both boys ate everything. Video attached — Milo is on the wheel again.”</p>
+                  <strong>{t.home.noteTitle}</strong>
+                  <p>{t.home.noteBody}</p>
                 </div>
               </div>
             </div>
@@ -360,26 +396,31 @@ export default function Home() {
       <section id="notes" className="section testimonials">
         <div className="shell">
           <SectionHead
-            eyebrow="Kind words"
+            eyebrow={t.home.notesEyebrow}
             title={
               <>
-                Notes from
+                {t.home.notesLine1}
                 <br />
-                the <em>pouch.</em>
+                {t.home.notesLine2} <em>{t.home.notesEm}</em>
               </>
             }
             align="center"
           />
           <div className="quote-grid">
             {testimonials.map((testimonial, index) => (
-              <Reveal as="figure" className={`quote quote--${index + 1}`} key={testimonial.name} delay={index * 90}>
+              <Reveal
+                as="figure"
+                className={`quote quote--${index + 1}`}
+                key={testimonial.name}
+                delay={index * 90}
+              >
                 <span className="quote__mark" aria-hidden="true">
                   “
                 </span>
                 <blockquote>{testimonial.quote}</blockquote>
                 <figcaption>
                   <strong>{testimonial.name}</strong>
-                  <span>{testimonial.detail}</span>
+                  <span>{say(testimonial.detail)}</span>
                 </figcaption>
               </Reveal>
             ))}
@@ -392,25 +433,21 @@ export default function Home() {
           <div>
             <p className="eyebrow eyebrow--ink">
               <span className="eyebrow__dot" />
-              For pet shops, breeders &amp; groomers
+              {t.home.tradeEyebrow}
             </p>
             <h2>
-              Stock our food.
+              {t.home.tradeLine1}
               <br />
-              Host a <em>nail day.</em>
+              {t.home.tradeLine2} <em>{t.home.tradeEm}</em>
             </h2>
-            <p>
-              We supply small pet shops and breeders across the Klang Valley with frozen main food and
-              chicken meatballs — plus nail-cutting days for your customers. Trade pricing, clear labels
-              and restock reminders, without a minimum order.
-            </p>
+            <p>{t.home.tradeLede}</p>
           </div>
           <div className="trade__side">
             <ul>
-              <li>Wholesale food orders</li>
-              <li>In-store nail-cutting days</li>
-              <li>Staff care briefing</li>
-              <li>No minimum order</li>
+              <li>{t.home.trade1}</li>
+              <li>{t.home.trade2}</li>
+              <li>{t.home.trade3}</li>
+              <li>{t.home.trade4}</li>
             </ul>
             <a
               className="btn btn--ink"
@@ -418,7 +455,7 @@ export default function Home() {
               target="_blank"
               rel="noreferrer"
             >
-              Ask for trade rates <Arrow />
+              {t.home.tradeCta} <Arrow />
             </a>
           </div>
         </div>
@@ -428,15 +465,15 @@ export default function Home() {
         <div className="shell faq-section__grid">
           <div className="faq-section__intro">
             <SectionHead
-              eyebrow="Before you book"
+              eyebrow={t.home.faqEyebrow}
               title={
                 <>
-                  Small questions,
+                  {t.home.faqLine1}
                   <br />
-                  answered <em>honestly.</em>
+                  {t.home.faqLine2} <em>{t.home.faqEm}</em>
                 </>
               }
-              lede="Still unsure about something? Send a message — a real person replies, usually within a few hours."
+              lede={t.home.faqLede}
             />
             <a
               className="text-link"
@@ -444,11 +481,11 @@ export default function Home() {
               target="_blank"
               rel="noreferrer"
             >
-              Ask us on WhatsApp <Arrow />
+              {t.home.faqAsk} <Arrow />
             </a>
           </div>
           <Reveal className="faq-section__list" delay={80}>
-            <FaqList items={faqs.slice(0, 6)} />
+            <FaqList items={faqs.slice(0, 6).map((faq) => ({ q: say(faq.q), a: say(faq.a) }))} />
           </Reveal>
         </div>
       </section>
@@ -460,20 +497,17 @@ export default function Home() {
           <Reveal>
             <p className="eyebrow eyebrow--light">
               <span className="eyebrow__dot" />
-              Their story continues
+              {t.home.finalEyebrow}
             </p>
             <h2>
-              Bring them by.
+              {t.home.finalLine1}
               <br />
-              We will take it <em>from there.</em>
+              {t.home.finalLine2} <em>{t.home.finalEm}</em>
             </h2>
-            <p className="final-cta__lede">
-              Appointments are confirmed on WhatsApp, usually within a few hours. Tell us their name, their
-              age and what they need — we will find a quiet slot.
-            </p>
+            <p className="final-cta__lede">{t.home.finalLede}</p>
             <div className="final-cta__actions">
               <button type="button" className="btn btn--amber" onClick={openQuickBook}>
-                Book an appointment <Arrow />
+                {t.common.bookAppointment} <Arrow />
               </button>
               <a className="btn btn--ghost" href={`tel:+${BRAND.whatsapp}`}>
                 {BRAND.whatsappDisplay}

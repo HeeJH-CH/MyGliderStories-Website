@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Arrow } from './ui'
 import { waLink } from '../data/content'
+import { useLang } from '../lib/i18n'
 import {
   addDays,
   buildBookingMessage,
@@ -15,6 +16,7 @@ import {
   today,
   validateBooking,
   type BookingForm,
+  type BookingProblem,
 } from '../lib/booking'
 
 const focusableSelector =
@@ -31,8 +33,9 @@ export function openQuickBook() {
 }
 
 export function QuickBook({ open, onClose }: QuickBookProps) {
+  const { t, say } = useLang()
   const [form, setForm] = useState<BookingForm>(emptyBooking)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<BookingProblem>('')
   const panelRef = useRef<HTMLDivElement | null>(null)
 
   const minDate = useMemo(() => today(), [])
@@ -87,7 +90,7 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
   const update =
     (key: keyof BookingForm) =>
     (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-      setForm((current) => ({ ...current, [key]: event.target.value }))
+      setForm((current) => ({ ...current, [key]: event.target.value }) as BookingForm)
       setError('')
     }
 
@@ -104,43 +107,49 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
 
   if (!open) return null
 
-  const copy: Record<typeof kind, { title: string; lede: string; action: string }> = {
+  const copy = {
     appointment: {
-      title: 'Book a slot',
-      lede: 'Pick a day and a window — we confirm on WhatsApp.',
-      action: 'Send request on WhatsApp',
+      title: t.quick.titleAppointment,
+      lede: t.quick.ledeAppointment,
+      action: t.quick.actionAppointment,
     },
     hotel: {
-      title: 'Reserve a stay',
-      lede: 'Choose the dates and the number of gliders — we confirm the stay on WhatsApp.',
-      action: 'Send stay request',
+      title: t.quick.titleHotel,
+      lede: t.quick.ledeHotel,
+      action: t.quick.actionHotel,
     },
     pantry: {
-      title: 'Order from the pantry',
-      lede: 'Pantry orders are built in the pantry, so nothing is charged and no slot is needed here.',
-      action: 'Send on WhatsApp',
+      title: t.quick.titlePantry,
+      lede: t.quick.ledePantry,
+      action: t.quick.actionPantry,
     },
     enquiry: {
-      title: 'Ask the studio',
-      lede: 'Tell us what you need — we reply on WhatsApp.',
-      action: 'Send on WhatsApp',
+      title: t.quick.titleEnquiry,
+      lede: t.quick.ledeEnquiry,
+      action: t.quick.actionEnquiry,
     },
-  }
+  }[kind]
 
   return (
     <div className="quickbook" role="dialog" aria-modal="true" aria-labelledby="qb-title">
-      <button type="button" className="quickbook__backdrop" onClick={onClose} aria-label="Close booking panel" tabIndex={-1} />
+      <button
+        type="button"
+        className="quickbook__backdrop"
+        onClick={onClose}
+        aria-label={t.quick.closePanel}
+        tabIndex={-1}
+      />
       <div className="quickbook__panel" ref={panelRef} tabIndex={-1}>
         <div className="quickbook__head">
           <div>
             <p className="eyebrow eyebrow--ink">
               <span className="eyebrow__dot" />
-              Quick booking
+              {t.quick.eyebrow}
             </p>
-            <h2 id="qb-title">{copy[kind].title}</h2>
-            <p>{copy[kind].lede}</p>
+            <h2 id="qb-title">{copy.title}</h2>
+            <p>{copy.lede}</p>
           </div>
-          <button type="button" className="quickbook__close" onClick={onClose} aria-label="Close">
+          <button type="button" className="quickbook__close" onClick={onClose} aria-label={t.common.close}>
             ×
           </button>
         </div>
@@ -148,29 +157,48 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
         <form className="quickbook__form" onSubmit={submit} noValidate>
           <div className="quickbook__grid">
             <div className="field">
-              <label htmlFor="qb-name">Your name *</label>
-              <input id="qb-name" value={form.name} onChange={update('name')} placeholder="Aisyah" autoComplete="name" required />
+              <label htmlFor="qb-name">{t.quick.name} *</label>
+              <input
+                id="qb-name"
+                value={form.name}
+                onChange={update('name')}
+                placeholder={t.quick.namePlaceholder}
+                autoComplete="name"
+                required
+              />
             </div>
             <div className="field">
-              <label htmlFor="qb-service">What do you need?</label>
+              <label htmlFor="qb-service">{t.quick.service}</label>
               <select id="qb-service" value={form.service} onChange={update('service')}>
                 {serviceOptions.map((option) => (
-                  <option key={option}>{option}</option>
+                  <option key={option.id} value={option.id}>
+                    {say(option.label)}
+                  </option>
                 ))}
               </select>
             </div>
 
             {(appointment || hotel) && (
               <div className="field">
-                <label htmlFor="qb-gliders">{hotel ? 'How many gliders staying? *' : 'How many gliders?'}</label>
-                <input id="qb-gliders" type="number" min="1" max="12" value={form.gliders} onChange={update('gliders')} required={hotel} />
+                <label htmlFor="qb-gliders">
+                  {hotel ? `${t.quick.glidersHotel} *` : t.quick.gliders}
+                </label>
+                <input
+                  id="qb-gliders"
+                  type="number"
+                  min="1"
+                  max="12"
+                  value={form.gliders}
+                  onChange={update('gliders')}
+                  required={hotel}
+                />
               </div>
             )}
 
             {hotel && (
               <>
                 <div className="field">
-                  <label htmlFor="qb-checkin">Check-in date *</label>
+                  <label htmlFor="qb-checkin">{t.quick.checkIn} *</label>
                   <input
                     id="qb-checkin"
                     type="date"
@@ -181,7 +209,7 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="qb-checkout">Check-out date *</label>
+                  <label htmlFor="qb-checkout">{t.quick.checkOut} *</label>
                   <input
                     id="qb-checkout"
                     type="date"
@@ -192,21 +220,21 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="qb-time">Drop-off time</label>
+                  <label htmlFor="qb-time">{t.quick.dropOff}</label>
                   <select id="qb-time" value={form.time} onChange={update('time')}>
                     {timeSlots.map((slot) => (
                       <option key={slot.value} value={slot.value}>
-                        {slot.label}
+                        {say(slot.label)}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div className="field">
-                  <label htmlFor="qb-food">Their food</label>
+                  <label htmlFor="qb-food">{t.quick.food}</label>
                   <select id="qb-food" value={form.food} onChange={update('food')}>
                     {foodOptions.map((option) => (
                       <option key={option.value} value={option.value}>
-                        {option.label}
+                        {say(option.label)}
                       </option>
                     ))}
                   </select>
@@ -215,18 +243,21 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
                   <div className="stay-summary" aria-live="polite">
                     {nights > 0 ? (
                       <>
-                        <span>Your stay</span>
+                        <span>{t.quick.stay}</span>
                         <strong>
-                          {nights} night{nights === 1 ? '' : 's'} · {form.gliders || '1'} glider
-                          {Number(form.gliders) === 1 ? '' : 's'}
+                          {nights} {nights === 1 ? t.quick.night : t.quick.nights} ·{' '}
+                          {form.gliders || '1'}{' '}
+                          {Number(form.gliders) === 1 ? t.quick.guests : t.quick.guestsPlural}
                         </strong>
-                        <em>Estimated RM {estimate} — confirmed on WhatsApp</em>
+                        <em>
+                          {t.quick.estimate} RM {estimate} — {t.quick.confirmOnWhatsApp}
+                        </em>
                       </>
                     ) : (
                       <>
-                        <span>Your stay</span>
-                        <strong>Choose a check-in and check-out date</strong>
-                        <em>Two-night minimum. The estimate appears here once the dates are set.</em>
+                        <span>{t.quick.stay}</span>
+                        <strong>{t.quick.chooseDates}</strong>
+                        <em>{t.quick.twoNightNote}</em>
                       </>
                     )}
                   </div>
@@ -237,7 +268,7 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
             {appointment && (
               <>
                 <div className="field">
-                  <label htmlFor="qb-date">Preferred date *</label>
+                  <label htmlFor="qb-date">{t.quick.preferredDate} *</label>
                   <input
                     id="qb-date"
                     type="date"
@@ -248,11 +279,11 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="qb-time">Preferred time</label>
+                  <label htmlFor="qb-time">{t.quick.preferredTime}</label>
                   <select id="qb-time" value={form.time} onChange={update('time')}>
                     {timeSlots.map((slot) => (
                       <option key={slot.value} value={slot.value}>
-                        {slot.label}
+                        {say(slot.label)}
                       </option>
                     ))}
                   </select>
@@ -263,13 +294,12 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
             {kind === 'pantry' && (
               <div className="field field--full">
                 <div className="stay-summary">
-                  <span>Pantry orders</span>
-                  <strong>Fine food is ordered from the pantry, not booked here.</strong>
+                  <span>{t.quick.pantryTitle}</span>
+                  <strong>{t.quick.pantryStrong}</strong>
                   <em>
-                    Pick your tubs and packs, choose pickup or delivery, then send the finished order in
-                    one message.{' '}
+                    {t.quick.pantryBody}{' '}
                     <Link to="/pantry" className="text-link" onClick={onClose}>
-                      Open the pantry <Arrow />
+                      {t.quick.openPantry} <Arrow />
                     </Link>
                   </em>
                 </div>
@@ -277,33 +307,33 @@ export function QuickBook({ open, onClose }: QuickBookProps) {
             )}
 
             <div className="field field--full">
-              <label htmlFor="qb-notes">Remarks</label>
+              <label htmlFor="qb-notes">{t.quick.notes}</label>
               <textarea
                 id="qb-notes"
                 value={form.notes}
                 onChange={update('notes')}
                 placeholder={
                   hotel
-                    ? 'Their names, cage size, medication, flight dates…'
+                    ? t.quick.notesHotel
                     : kind === 'pantry'
-                      ? 'What you usually feed, tub size, supplements…'
+                      ? t.quick.notesPantry
                       : kind === 'enquiry'
-                        ? 'What would you like to ask?'
-                        : 'Their names, age, diet, nervous around new people…'
+                        ? t.quick.notesEnquiry
+                        : t.quick.notesAppointment
                 }
                 rows={3}
               />
             </div>
           </div>
 
-          {error && <p className="form-error">{error}</p>}
+          {error && <p className="form-error">{t.errors[error]}</p>}
 
           <div className="quickbook__foot">
             <button type="submit" className="btn btn--amber">
-              {copy[kind].action} <Arrow />
+              {copy.action} <Arrow />
             </button>
             <Link to="/book" className="text-link" onClick={onClose}>
-              Full booking page <Arrow />
+              {t.quick.fullPage} <Arrow />
             </Link>
           </div>
         </form>
