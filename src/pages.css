@@ -2237,6 +2237,14 @@
   text-align: right;
 }
 
+.menu-card__columns span:first-child {
+  grid-column: 2;
+}
+
+.menu-card__columns span:last-child {
+  grid-column: 3;
+}
+
 .menu-card__rows {
   display: grid;
   gap: 9px;
