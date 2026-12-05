@@ -299,6 +299,16 @@ export type ProductAddons = {
   choices: VariantChoice[]
 }
 
+/** A product photo that applies when the chosen options (and add-ons) match. */
+export type ProductImageRule = {
+  /** Every key must match the current selection. */
+  options?: Record<string, string>
+  /** Only applies when this add-on is in the batch; omit for "no add-ons". */
+  addon?: string
+  src: string
+  alt: Localized
+}
+
 export type Product = {
   id: string
   name: Localized
@@ -307,15 +317,56 @@ export type Product = {
   note?: Localized
   image: string
   imageAlt: Localized
+  /** Swaps the card photo to match the base, flavour or add-on the customer picked. */
+  images?: ProductImageRule[]
   badge?: Localized
   groups: VariantGroup[]
   variants: ProductVariant[]
   addons?: ProductAddons
 }
 
+/** The first photo rule that matches a selection, if any. */
+export const productImageRule = (
+  product: Product,
+  options: Record<string, string>,
+  addons: string[] = [],
+): ProductImageRule | undefined =>
+  product.images?.find(
+    (rule) =>
+      (!rule.options ||
+        Object.entries(rule.options).every(([key, value]) => options[key] === value)) &&
+      (rule.addon ? addons.includes(rule.addon) : addons.length === 0),
+  )
+
+/** The photo to show for a given selection — the first matching rule, else the default. */
+export const productImage = (
+  product: Product,
+  options: Record<string, string>,
+  addons: string[] = [],
+): { src: string; alt: Localized } => {
+  const match = productImageRule(product, options, addons)
+  return { src: match?.src ?? product.image, alt: match?.alt ?? product.imageAlt }
+}
+
 const foodSizes = [
-  { id: 'small', label: tx('Small', 'Kecil', '小份'), basic: 10, chicken: 25 },
-  { id: 'large', label: tx('Large', 'Besar', '大份'), basic: 18, chicken: 38 },
+  { id: 'small', label: tx('Small', 'Kecil', '小份') },
+  { id: 'large', label: tx('Large', 'Besar', '大份') },
+] as const
+
+/** One product, two bases: the cubes look the same, the recipe inside differs. */
+const foodSeries = [
+  {
+    id: 'basic',
+    label: tx('Basic', 'Basic', '基本'),
+    note: tx('Fruits + vegetables', 'Buah + sayur', '水果 + 蔬菜'),
+    prices: { small: 10, large: 18 },
+  },
+  {
+    id: 'chicken',
+    label: tx('Chicken', 'Ayam', '鸡肉'),
+    note: tx('Same base + chicken', 'Asas sama + ayam', '同基底 + 鸡肉'),
+    prices: { small: 25, large: 38 },
+  },
 ] as const
 
 const supplementChoices: VariantChoice[] = [
@@ -336,19 +387,30 @@ const supplementChoices: VariantChoice[] = [
   },
 ]
 
-const foodVariants = (series: 'basic' | 'chicken'): ProductVariant[] =>
+const foodVariants: ProductVariant[] = foodSeries.flatMap((series) =>
   foodSizes.map((size) => ({
-    id: `${series}-${size.id}`,
-    label: size.label,
-    detail:
-      series === 'basic'
-        ? tx('Fruits + veg', 'Buah + sayur', '水果 + 蔬菜')
-        : tx('Same base + chicken', 'Asas sama + ayam', '同基底 + 鸡肉'),
-    price: series === 'basic' ? size.basic : size.chicken,
-    options: { size: size.id },
-  }))
+    id: `${series.id}-${size.id}`,
+    label: tx(
+      `${series.label.en} · ${size.label.en}`,
+      `${series.label.ms} · ${size.label.ms}`,
+      `${series.label.zh} · ${size.label.zh}`,
+    ),
+    detail: series.note,
+    price: series.prices[size.id],
+    options: { series: series.id, size: size.id },
+  })),
+)
 
 const foodGroups: VariantGroup[] = [
+  {
+    key: 'series',
+    label: tx('Base', 'Asas', '基底'),
+    choices: foodSeries.map((series) => ({
+      id: series.id,
+      label: series.label,
+      note: series.note,
+    })),
+  },
   {
     key: 'size',
     label: tx('Size', 'Saiz', '份量'),
@@ -358,7 +420,7 @@ const foodGroups: VariantGroup[] = [
 
 const foodAddons: ProductAddons = {
   key: 'supplements',
-  label: tx('Supplements', 'Suplemen', '补充品'),
+  label: tx('Add-ons', 'Tambahan', '加料'),
   price: 5,
   choices: supplementChoices,
 }
@@ -398,13 +460,13 @@ const meatballVariants: ProductVariant[] = meatballFlavours.flatMap((flavour) =>
 
 export const products: Product[] = [
   {
-    id: 'main-food-basic',
-    name: tx('Frozen Main Food · Basic', 'Makanan Utama Beku · Basic', '冷冻主食 · 基本'),
+    id: 'frozen-main-food',
+    name: tx('Frozen Main Food', 'Makanan Utama Beku', '冷冻主食'),
     category: 'main',
     blurb: tx(
-      'Fruits and vegetables blended to the calcium-to-phosphorus ratio a glider needs, set into cubes and frozen. This is the same base as the chicken series — only the ingredients differ, so both look the same in the tub. Add calcium, multivitamin or Ensure if the diet you feed needs it.',
-      'Buah dan sayur diblend mengikut nisbah kalsium-fosforus yang diperlukan glider, dibekukan dalam kiub. Ini asas yang sama dengan siri ayam — hanya bahan berbeza, jadi kedua-duanya kelihatan sama dalam tab. Tambah calcium, multivitamin atau Ensure jika diet anda memerlukannya.',
-      '水果与蔬菜按蜜袋鼯需要的钙磷比例调配，做成方块冷冻。这与鸡肉系列是同一个基底——只有成分不同，所以在盒里看起来一模一样。如果目前的饮食需要，可加钙粉、综合维他命或 Ensure。',
+      'One food, two bases: basic (fruit and vegetables) or chicken (the same base with a chicken blend). Same cubes, same look in the tub — only the recipe inside differs. Pick the base, the size, then any add-on the diet you feed calls for; the photo follows your choice.',
+      'Satu makanan, dua asas: basic (buah dan sayur) atau ayam (asas sama dengan campuran ayam). Kiub sama, rupa sama dalam tab — hanya resipi di dalamnya berbeza. Pilih asas, saiz, kemudian apa-apa tambahan mengikut diet anda; gambar ikut pilihan anda.',
+      '只有一种主食，两种基底：基本（水果与蔬菜）或鸡肉（同基底加入鸡肉）。方块一样、盒里看起来一样，只有里面的配方不同。先选基底、份量，再按目前的饮食加料；图片会跟着你的选择更换。',
     ),
     note: tx(
       'Extra fruit or veg can be added for RM 5 — tell us in the remarks.',
@@ -417,33 +479,61 @@ export const products: Product[] = [
       'Tab kiub makanan utama oren dengan label bulat MyGliderStories pada penutup',
       '一盒橙色主食方块，盒盖上贴着圆形 MyGliderStories 标签',
     ),
+    images: [
+      {
+        options: { series: 'chicken' },
+        addon: 'ensure',
+        src: asset('/images/chicken-ensure.jpg'),
+        alt: tx(
+          'Chicken main-food cubes beside two tins of Ensure Gold, labelled Chicken with Ensure',
+          'Kiub makanan utama ayam di sebelah dua tin Ensure Gold, berlabel Chicken with Ensure',
+          '鸡肉主食方块与两罐 Ensure Gold，标示 Chicken with Ensure',
+        ),
+      },
+      {
+        options: { series: 'chicken' },
+        addon: 'multivitamin',
+        src: asset('/images/chicken-multivitamin.jpg'),
+        alt: tx(
+          'Chicken main-food cubes beside a bowl of multivitamin powder, labelled with vitamins A, D3, D, K and B12',
+          'Kiub makanan utama ayam di sebelah semangkuk serbuk multivitamin, berlabel vitamin A, D3, D, K dan B12',
+          '鸡肉主食方块与一碗综合维他命粉，标示维生素 A、D3、D、K 与 B12',
+        ),
+      },
+      {
+        options: { series: 'chicken' },
+        addon: 'calcium',
+        src: asset('/images/chicken-calcium.jpg'),
+        alt: tx(
+          'Chicken main-food cubes beside a bowl of white calcium powder, labelled Chicken with Calcium Powder',
+          'Kiub makanan utama ayam di sebelah semangkuk serbuk kalsium putih, berlabel Chicken with Calcium Powder',
+          '鸡肉主食方块与一碗白色钙粉，标示 Chicken with Calcium Powder',
+        ),
+      },
+      {
+        options: { series: 'basic' },
+        addon: 'multivitamin',
+        src: asset('/images/basic-multivitamin.jpg'),
+        alt: tx(
+          'Basic main-food cubes beside a bowl of multivitamin powder, labelled with vitamins A, D3, D, K and B12',
+          'Kiub makanan utama basic di sebelah semangkuk serbuk multivitamin, berlabel vitamin A, D3, D, K dan B12',
+          '基本主食方块与一碗综合维他命粉，标示维生素 A、D3、D、K 与 B12',
+        ),
+      },
+      {
+        options: { series: 'basic' },
+        addon: 'ensure',
+        src: asset('/images/basic-ensure.jpg'),
+        alt: tx(
+          'Basic main-food cubes beside two tins of Ensure Gold, labelled Basic with Ensure',
+          'Kiub makanan utama basic di sebelah dua tin Ensure Gold, berlabel Basic with Ensure',
+          '基本主食方块与两罐 Ensure Gold，标示 Basic with Ensure',
+        ),
+      },
+    ],
     badge: tx('Best seller', 'Paling laris', '最受欢迎'),
     groups: foodGroups,
-    variants: foodVariants('basic'),
-    addons: foodAddons,
-  },
-  {
-    id: 'main-food-chicken',
-    name: tx('Frozen Main Food · Chicken', 'Makanan Utama Beku · Ayam', '冷冻主食 · 鸡肉'),
-    category: 'main',
-    blurb: tx(
-      'The same fruit-and-vegetable base with a chicken blend stirred in — same cubes, same look, a different recipe inside. Choose this when your glider needs a little more, then add any supplement the diet you feed calls for.',
-      'Asas buah dan sayur yang sama dengan campuran ayam — kiub sama, rupa sama, resipi berbeza di dalam. Pilih ini jika glider anda perlukan lebih, kemudian tambah suplemen mengikut diet anda.',
-      '同样的水果蔬菜基底，拌入鸡肉——方块一样、外观一样，里面的配方不同。蜜袋鼯需要多一点营养时选这个，再按你目前的饮食加入补充品。',
-    ),
-    note: tx(
-      'Extra fruit or veg can be added for RM 5 — tell us in the remarks.',
-      'Tambahan buah atau sayur boleh ditambah RM 5 — beritahu dalam catatan.',
-      '可加 RM 5 增添水果或蔬菜——在备注里告诉我们。',
-    ),
-    image: asset('/images/food-chicken-tub.jpg'),
-    imageAlt: tx(
-      'A hand holding a tub of frozen main food labelled Chicken',
-      'Tangan memegang tab makanan utama beku berlabel Chicken',
-      '一只手拿着贴有 Chicken 标签的冷冻主食盒',
-    ),
-    groups: foodGroups,
-    variants: foodVariants('chicken'),
+    variants: foodVariants,
     addons: foodAddons,
   },
   {
@@ -466,6 +556,26 @@ export const products: Product[] = [
       'Pek jelas berisi bebola ayam dengan label bulat MyGliderStories',
       '一袋鸡肉丸，封口贴着圆形 MyGliderStories 标签',
     ),
+    images: [
+      {
+        options: { flavour: 'ori' },
+        src: asset('/images/meatball-original.jpg'),
+        alt: tx(
+          'Chicken meatballs with flecks of mixed vegetables on a wooden tray, labelled original',
+          'Bebola ayam dengan campuran sayur di atas dulang kayu, berlabel original',
+          '混合蔬菜鸡肉丸放在木托盘上，标示 original',
+        ),
+      },
+      {
+        options: { flavour: 'purple' },
+        src: asset('/images/meatball-purple.jpg'),
+        alt: tx(
+          'Chicken meatballs with purple cabbage on a wooden tray, labelled purple',
+          'Bebola ayam dengan kubis ungu di atas dulang kayu, berlabel purple',
+          '紫甘蓝鸡肉丸放在木托盘上，标示 purple',
+        ),
+      },
+    ],
     groups: [
       {
         key: 'flavour',

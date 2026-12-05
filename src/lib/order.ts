@@ -1,4 +1,10 @@
-import { products, type Product, type ProductVariant, type VariantChoice } from '../data/content'
+import {
+  productImage,
+  products,
+  type Product,
+  type ProductVariant,
+  type VariantChoice,
+} from '../data/content'
 import { tr, tx, type Lang, type Localized } from './i18n'
 
 const STORAGE_KEY = 'mgs-order-v2'
@@ -14,6 +20,8 @@ export type CartItem = {
   label: string
   enLabel: string
   price: number
+  /** Card photo for the chosen base/flavour/add-ons. */
+  image: string
 }
 
 export type Fulfilment = 'pickup' | 'delivery'
@@ -118,6 +126,11 @@ export const detailLines = (lines: OrderLine[], lang: Lang = 'en'): CartItem[] =
         label: itemLabel(variant, addons, lang),
         enLabel: enItemLabel(variant, addons),
         price: variant.price + addonPrice(product, addons),
+        image: productImage(
+          product,
+          variant.options,
+          addons.map((addon) => addon.id),
+        ).src,
       },
     ]
   })

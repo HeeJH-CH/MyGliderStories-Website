@@ -4,7 +4,14 @@ import { Link } from 'react-router-dom'
 import { Arrow } from '../components/ui'
 import { Reveal } from '../components/Reveal'
 import { Sparkles } from '../components/Sparkles'
-import { BRAND, products, waLink } from '../data/content'
+import {
+  BRAND,
+  productImage,
+  productImageRule,
+  products,
+  waLink,
+  type ProductImageRule,
+} from '../data/content'
 import { asset } from '../lib/asset'
 import { tx, useLang } from '../lib/i18n'
 import {
@@ -288,6 +295,16 @@ export default function Pantry() {
             </p>
           </div>
 
+          <p className="shop-intro">
+            {say(
+              tx(
+                'Two things, made weekly in small batches: the cubes they eat every night, and the meatballs they wait by the door for.',
+                'Dua perkara, dibuat setiap minggu dalam batch kecil: kiub yang mereka makan setiap malam, dan bebola yang mereka tunggu di pintu.',
+                '每周小批量做两样东西：它们每晚吃的方块，和它们守在门口等的鸡肉丸。',
+              ),
+            )}
+          </p>
+
           <div className="shop-grid">
             {filtered.map((product, index) => {
               const chosen = picked[product.id] ?? {}
@@ -301,16 +318,75 @@ export default function Pantry() {
               const price = (product.addons?.price ?? 0) * selectedAddons.length + selected.price
               const currentKey = lineKey(product.id, selected.id, chosenExtras)
               const productName = say(product.name)
+              const shot = productImage(product, chosen, chosenExtras)
+              const activeRule = productImageRule(product, chosen, chosenExtras)
+              const shotThumbs = [
+                {
+                  key: 'plain',
+                  src: product.image,
+                  rule: undefined as ProductImageRule | undefined,
+                },
+                ...(product.images ?? []).map((rule) => ({
+                  key: `${rule.src}${rule.addon ?? ''}`,
+                  src: rule.src,
+                  rule: rule as ProductImageRule | undefined,
+                })),
+              ]
+              const shotLabel = (rule?: ProductImageRule) => {
+                if (!rule) return say(tx('Plain recipe', 'Resipi biasa', '原味配方'))
+                const parts: string[] = []
+                Object.entries(rule.options ?? {}).forEach(([key, value]) => {
+                  const choice = product.groups
+                    .find((group) => group.key === key)
+                    ?.choices.find((item) => item.id === value)
+                  if (choice) parts.push(say(choice.label))
+                })
+                const addon = product.addons?.choices.find((choice) => choice.id === rule.addon)
+                if (addon) parts.push(say(addon.label))
+                return parts.join(' · ')
+              }
+              const pickShot = (rule?: ProductImageRule) => {
+                Object.entries(rule?.options ?? {}).forEach(([key, value]) =>
+                  choose(product.id, key, value),
+                )
+                if (product.addons) {
+                  setExtras((current) => ({
+                    ...current,
+                    [product.id]: rule?.addon ? [rule.addon] : [],
+                  }))
+                }
+              }
               return (
                 <Reveal key={product.id} delay={(index % 3) * 70} className="shop-card">
                   <div className="shop-card__media">
-                    <img src={product.image} alt={say(product.imageAlt)} loading="lazy" />
+                    <img key={shot.src} src={shot.src} alt={say(shot.alt)} loading="lazy" />
                     {product.badge && <span className="badge">{say(product.badge)}</span>}
                     <span className="shop-card__cat">
                       {product.category === 'main' ? t.pantry.catMain : t.pantry.catMeatballs}
                     </span>
                   </div>
                   <div className="shop-card__body">
+                    {product.images && product.images.length > 0 && (
+                      <div className="shop-card__thumbs" role="group" aria-label={productName}>
+                        {shotThumbs.map((thumb) => {
+                          const isActive = thumb.rule ? thumb.rule === activeRule : !activeRule
+                          const label = shotLabel(thumb.rule)
+                          return (
+                            <button
+                              key={thumb.key}
+                              type="button"
+                              className={isActive ? 'is-active' : ''}
+                              aria-pressed={isActive}
+                              title={label}
+                              aria-label={`${productName} — ${label}`}
+                              onClick={() => pickShot(thumb.rule)}
+                            >
+                              <img src={thumb.src} alt="" loading="lazy" />
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
                     <div className="shop-card__title">
                       <h3>{productName}</h3>
                       <span>{say(selected.detail)}</span>
@@ -644,7 +720,7 @@ export default function Pantry() {
                   <div className="drawer__items">
                     {items.map((item) => (
                       <div className="drawer__item" key={item.key}>
-                        <img src={item.product.image} alt="" />
+                        <img src={item.image} alt="" />
                         <div className="drawer__item-main">
                           <strong>{say(item.product.name)}</strong>
                           <span>

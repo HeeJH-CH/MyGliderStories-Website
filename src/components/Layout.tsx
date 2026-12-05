@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { BRAND, waLink } from '../data/content'
-import { useLang } from '../lib/i18n'
+import { languageOptions, useLang } from '../lib/i18n'
 import { useScrollProgress } from '../lib/hooks'
 import { LangSwitch } from './LangSwitch'
 import { Logo } from './Logo'
@@ -225,9 +225,26 @@ function FloatingWhatsApp() {
 }
 
 export function Layout() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const location = useLocation()
   const [bookingOpen, setBookingOpen] = useState(false)
+  const [langToast, setLangToast] = useState<{ id: number; label: string } | null>(null)
+  const firstLang = useRef(true)
+
+  useEffect(() => {
+    if (firstLang.current) {
+      firstLang.current = false
+      return
+    }
+    const option = languageOptions.find((item) => item.id === lang)
+    setLangToast({ id: Date.now(), label: option?.label ?? '' })
+  }, [lang])
+
+  useEffect(() => {
+    if (!langToast) return
+    const timer = window.setTimeout(() => setLangToast(null), 2000)
+    return () => window.clearTimeout(timer)
+  }, [langToast])
 
   useEffect(() => {
     const open = () => setBookingOpen(true)
@@ -270,6 +287,15 @@ export function Layout() {
       <Footer />
       <FloatingWhatsApp />
       <QuickBook open={bookingOpen} onClose={() => setBookingOpen(false)} />
+      {langToast && (
+        <>
+          <div key={`wash-${langToast.id}`} className="lang-wash" aria-hidden="true" />
+          <div key={langToast.id} className="lang-toast" role="status">
+            <span className="lang-toast__mark" aria-hidden="true" />
+            {langToast.label}
+          </div>
+        </>
+      )}
       <div className="grain" aria-hidden="true" />
     </div>
   )
